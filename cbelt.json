@@ -1,0 +1,12 @@
+{
+  "build": {
+    "image": "cbelt/web:24.22.2",
+    "install": [
+      "npm ci"
+    ],
+    "steps": [
+      "npm run build"
+    ],
+    "output": "dist"
+  }
+}
