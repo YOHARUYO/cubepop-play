@@ -1,0 +1,96 @@
+/* A compact life counter in the same cream, ink and gold as the garden book. */
+.heartGem{display:block;width:30px;height:30px;object-fit:contain;flex:none;pointer-events:none;filter:drop-shadow(0 1px 1px #7f301c40)}
+#homeHearts,#mapHearts,#heartDialog button{
+ box-sizing:border-box;color:var(--j-ink,#243e61);background:#fff2ce;
+ font:400 18px/1 'CP Jua',sans-serif;border:2px solid currentColor;
+ box-shadow:inset 0 3px 0 #fff9eb,0 3px 0 currentColor;border-radius:14px;
+ cursor:pointer;touch-action:manipulation;margin:0;padding:0;
+ min-height:44px;-webkit-tap-highlight-color:transparent
+}
+#homeHearts,#mapHearts{
+ position:absolute;z-index:6;display:none;top:calc(12px + env(safe-area-inset-top,0px));
+ align-items:center;justify-content:center;gap:3px;height:44px;width:118px;
+ background:var(--j-cream,#fff8e9);border-radius:22px;font-variant-numeric:tabular-nums
+}
+body.mHome #homeHearts{display:flex;left:max(12px,calc(50% - 280px),env(safe-area-inset-left,0px))}
+body.mMap #mapHearts{display:flex;left:50%;translate:-50% 0}
+.heartBadge b{font:400 22px/1 'CP Jua',sans-serif;min-width:13px}
+.heartBadge .heartTime{
+ display:grid;place-items:center;font:400 15px/1 'CP Jua',sans-serif;
+ width:52px;height:25px;margin-left:3px;background:linear-gradient(#d4ebd8,#eef9e4);color:#225f50;
+ border-radius:13px;box-shadow:inset 0 1px 2px #34644850,0 1px #fffff3
+}
+.heartBadge[data-empty="true"] .heartTime{color:#933e51;background:linear-gradient(#ffd8d6,#ffece0);box-shadow:inset 0 1px 2px #883a2542,0 1px #fffff3}
+#homeHearts:active,#mapHearts:active,#heartDialog button:active{
+ transform:translateY(2px);box-shadow:inset 0 2px 0 #fff9eb,0 1px 0 currentColor
+}
+:is(#homeHearts,#mapHearts,#heartDialog button):focus-visible{outline:3px solid #147a96;outline-offset:5px}
+/* Keep the map title below the top row without changing the map scroll origin. */
+body.mMap #mapScr .mapHead{padding-top:calc(56px + env(safe-area-inset-top,0px))}
+@media(max-height:649px){
+ body.mMap #mapScr .mapHead h2{font-size:22px;line-height:1.16}
+ body.mMap #mapScr .mapThemeName{font-size:15px;line-height:1.22;margin-top:3px}
+}
+@media(max-width:599px){
+ body.mHome #homeHearts{top:calc(7px + env(safe-area-inset-top,0px));left:max(8px,env(safe-area-inset-left,0px));width:108px;gap:1px}
+ #homeHearts .heartGem{width:26px;height:26px}
+ #homeHearts .heartTime{width:49px}
+}
+#heartDialog{
+ box-sizing:border-box;width:min(360px,calc(100% - 28px));max-height:calc(100dvh - 40px);
+ margin:auto;padding:15px 18px 22px;overflow:auto;overscroll-behavior:contain;
+ color:var(--j-ink,#243e61);background:linear-gradient(#fffdf6,#fff8e9 44%,#fff5df);
+ border:2px solid currentColor;border-radius:24px;
+ box-shadow:inset 0 3px #fff,0 4px #e4cfa6,0 7px var(--j-ink),0 20px 36px #112c4f4d;
+ font:400 15px/1.55 'CP Noto',sans-serif;word-break:keep-all;text-align:left
+}
+#heartDialog:not([open]),#heartDialog [hidden]{display:none}
+#heartDialog::backdrop{background:#172c46a6;backdrop-filter:blur(2px)}
+#heartDialog header{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#heartDialog h2{font:400 clamp(19px,6vw,24px)/1.3 'CP Jua',sans-serif;margin:0;letter-spacing:0}
+#heartDialog #closeHearts{width:44px;flex:none;font-size:25px}
+#heartDialog .heartBalance{
+ border:1px solid #edc9af;border-radius:18px;text-align:center;margin:16px 0 0;padding:16px 6px;
+ background:radial-gradient(ellipse at 50% 10%,#fffef0,transparent 76%),linear-gradient(#ffdec7,#ffece0);
+ box-shadow:inset 0 2px 5px #9e49221c,0 2px #fff
+}
+#heartDialog .heartRow{display:flex;justify-content:center;gap:5px;margin-bottom:10px}
+#heartDialog .heartGem{width:min(17%,53px);height:auto;aspect-ratio:1;filter:drop-shadow(0 2px 2px #87221c40)}
+#heartDialog .heartGem.unfilled{filter:drop-shadow(0 1px 1px #8e664a44)}
+#heartDialog .heartSummary{display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
+#heartDialog #heartAmount{font:400 21px/1.25 'CP Jua',sans-serif}
+#heartDialog #heartTimer{font:400 16px/1.25 'CP Jua',sans-serif;color:#92344e;font-variant-numeric:tabular-nums;border-left:1px solid #ce9d88;padding-left:10px}
+#heartDialog #heartDemoNote,#heartDialog #heartFeedback{
+ margin:10px 0 0;text-align:center;text-wrap:balance;
+ color:var(--ui-muted);font:400 14px/1.45 var(--ui-body)
+}
+#heartDialog #heartFeedback{color:var(--ui-leaf);font:400 17px/22px var(--ui-title)}
+#heartDialog #heartFeedback.failed{color:var(--ui-red)}
+#heartDialog #heartFeedback:empty{display:none}
+#heartDialog #heartAllowance{
+ margin:8px 0 0;text-align:center;color:var(--ui-ink,#243e61);font:400 17px/22px var(--ui-title)
+}
+body.rewardPilot .heartBadge::after,body.rewardPilot.mPlay #stageHearts::after{
+ content:'체험용';display:block;padding:2px 6px;background:#285469;color:#fff1bd;
+ border-radius:8px;font:400 12px/1 'CP Jua',sans-serif;white-space:nowrap
+}
+body.rewardPilot .heartBadge::after{position:absolute;top:-8px;left:8px}
+body.rewardPilot.mPlay #stageHearts small{display:none}
+body.rewardPilot.mPlay #stageHearts::after{content:'광고 체험'}
+#heartDialog #heartProgress{width:100%;height:8px;margin:8px 0 0;border-radius:8px;border:0;background:var(--ui-track);accent-color:var(--ui-leaf)}
+#heartDialog #heartProgress:not([hidden]){display:block}
+#heartDialog #heartProgress::-webkit-progress-bar{border-radius:8px;box-shadow:var(--ui-inset);background:var(--ui-track)}
+#heartDialog #heartProgress::-webkit-progress-value{border-radius:8px;background:var(--ui-leaf)}
+#heartDialog .heartActions{display:grid;grid-template-columns:1fr 1fr;gap:13px 10px;margin-top:16px}
+#heartDialog :is(#heartReward,#heartContinue,#heartCancel){grid-column:1/-1}
+#heartDialog :is(#heartReward,#heartContinue){background:var(--j-sun,#ffd34f)}
+#heartDialog #heartReward:not([hidden]){display:flex;align-items:center;justify-content:center;gap:7px}
+@media(max-width:359px),(max-height:600px){
+ #heartDialog{font-size:14px;line-height:1.45;padding:12px 14px 18px}
+ #heartDialog .heartBalance{margin:12px 0 0;padding:12px 4px}
+ #heartDialog .heartGem{width:min(17%,44px)}
+ #heartDialog .heartSummary{gap:7px}
+ #heartDialog #heartAmount{font-size:18px}
+ #heartDialog #heartTimer{font-size:14px;padding-left:7px}
+ #heartDialog .heartActions{margin-top:12px}
+}

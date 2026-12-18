@@ -35,7 +35,7 @@
   if(sprites.size||run.phase==='entry')wake();
  }
  function boardClip(){const b=board();return {x:b.x,y:b.y,w:b.width,h:b.height};}
- async function begin({moves,score,count}){cancel();document.body.dataset.bonusFinale='true';const id=epoch;run={id,displayMoves:moves,initialScore:score,hold:false,phase:'clear',fast:reduced()||document.hidden,count,arrived:0};log('begin',{moves,score,count});
+ async function begin({moves,score,count}){cancel();document.body.dataset.bonusFinale='true';const id=epoch;run={id,displayMoves:moves,initialScore:score,hold:false,phase:'clear',fast:reduced()||document.hidden||!!root.Journey?.quick(),count,arrived:0};log('begin',{moves,score,count});
   if(count>0&&!run.fast){await Promise.race([ready,pause(1200)]);if(!run||id!==epoch)return false;if(!loaded)run.fast=true;await pause(225);if(!run||id!==epoch)return false;
    if(!run.fast){ensure();run.phase='entry';run.entryAt=clock();dim.hidden=false;title.hidden=false;title.replaceChildren();const img=images.get('title').cloneNode();img.alt='BONUS TIME!';title.append(img);
     const g=()=>{const b=board();return {x:b.x+b.width/2,y:b.y+b.height*.44,w:b.width*1.05,h:b.width*.525};};sprite('entry-fanfare',g);sprite('entry-stars',g);wake();log('entry');await pause(1000);if(!run||id!==epoch)return false;dim.hidden=title.hidden=true;run.phase='transfer';
@@ -54,5 +54,5 @@
  async function readyBombs(items){if(!run)return;run.phase='ready';for(const item of items)sprite('bomb-ready',()=>{const p=face(item.k);return {...p,w:p.w*1.42,h:p.h*1.42};},{alpha:.86,clip:boardClip});log('ready',{count:items.length});await pause(items.length?320:0);if(run)run.phase='explode';}
  async function settle(update){if(!run){update();return;}const id=epoch;run.phase='settle';run.displayMoves=0;update();log('settle');await pause(260);if(run&&id===epoch){wipe();run=null;delete document.body.dataset.bonusFinale;log('finish');}}
  root.addEventListener('resize',skip);root.visualViewport?.addEventListener?.('resize',skip);document.addEventListener('visibilitychange',()=>{if(document.hidden)skip();});
- root.BonusFinale={begin,convert,readyBombs,settle,cancel,skip,ready,active:()=>!!run,displayMoves:value=>run?run.displayMoves:value,displayScore:value=>value,stats:()=>({active:!!run,history:history.slice(),tier,loaded})};
+ root.BonusFinale={begin,convert,readyBombs,settle,cancel,skip,ready,fast:()=>!!run?.fast,active:()=>!!run,displayMoves:value=>run?run.displayMoves:value,displayScore:value=>value,stats:()=>({active:!!run,history:history.slice(),tier,loaded})};
 })(window);

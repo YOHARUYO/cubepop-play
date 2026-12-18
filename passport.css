@@ -1,0 +1,213 @@
+/* Keep the mission line's footprint constant from the first move through settlement. */
+body.mPlay .goalsCard.card:has(#journeyStatus:not([hidden])){grid-template-rows:auto auto var(--task-height,20px)}
+body.mPlay .goalsCard.card #journeyStatus{
+ box-sizing:border-box;width:100%;min-width:0;height:var(--task-height,20px);line-height:20px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(12px,3.65vw,14px)
+}
+body.mMap .pnode .hmBadge.mapSeal{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:#fffaea;box-shadow:0 1px 3px #41311b64;transform:rotate(-10deg)}
+body.mMap .mapSeal svg{width:100%;height:100%}
+#journeyStatus.missionLine{color:#265c65}
+#stageHearts:not([hidden]){position:absolute;left:0;bottom:0;display:flex;gap:4px;align-items:center;height:16px;font:400 14px/16px 'CP Jua',sans-serif;color:#883b50;white-space:nowrap}
+#stageHearts[hidden]{display:none}
+#stageHearts strong{font-weight:400}
+#stageHearts span{color:#df3759;font-size:15px}
+#stageHearts small{font:400 12px/16px 'CP Jua',sans-serif;color:#723d48}
+@media(max-width:363px){.scorePanel:has(.gmCountdown:not([hidden])) #stageHearts small{display:none}}
+.quitHeart,.failedHeart{display:block;font:400 14px/20px 'CP Jua',sans-serif;color:#9f384f;margin:6px auto 0}
+#homePassport{display:none}
+body.mHome #homePassport,body.mMap #gardenBook{
+ display:flex;z-index:6;align-items:center;justify-content:center;position:absolute;top:calc(12px + env(safe-area-inset-top,0px));
+ width:86px;height:44px;gap:4px;padding:0;margin:0;cursor:pointer;touch-action:manipulation;
+ border:2px solid var(--j-ink);box-shadow:0 3px var(--j-ink),inset 0 -3px #efdfb7;
+ border-radius:16px;font:400 17px/1 'CP Jua',sans-serif;background:var(--j-cream);color:var(--j-ink)
+}
+body.mHome #homePassport{right:max(12px,calc(50% - 280px),env(safe-area-inset-right,0px))}
+:is(#gardenBook,#homePassport) svg{color:#ffdb86}
+@media(max-width:599px){
+ body.mHome #homePassport,body.mMap #gardenBook{width:76px;right:max(8px,env(safe-area-inset-right,0px));top:calc(7px + env(safe-area-inset-top,0px))}
+}
+body.mHome:has(#jumpToStage) #homePassport{display:none}
+/* The binding and navigation are fixed. Both the four-slot and ten-slot
+   gardens reserve two rows, so the arrows do not move between pages. */
+#album{
+ --page-gutter:16px;--slot-size:clamp(62px,min(12dvh,21vw),96px);--page-gap:10px;
+ --banner-height:clamp(64px,10dvh,88px);--detail-height:112px;
+ width:min(430px,calc(100% - 20px));max-height:min(94dvh,840px);padding:0;
+ border:3px solid #1b3e57;border-radius:20px;overflow:hidden;
+ color:var(--ui-ink,#243e61);
+ background:linear-gradient(90deg,#ecdcbc 0,transparent 12px,transparent calc(100% - 6px),#ecdebf),#fff9e9;
+ box-shadow:0 4px #ede1c7,0 7px #234864,0 20px 40px #081f3255
+}
+#album[open]{display:flex;flex-direction:column}
+#album:not([open]),#album [hidden]{display:none!important}
+#album::backdrop{background:#102941aa;backdrop-filter:blur(2px)}
+#album button{cursor:pointer;touch-action:manipulation}
+#album button:disabled{cursor:default}
+#album button:focus-visible,#homePassport:focus-visible,#gardenBook:focus-visible{outline:3px solid #c47124;outline-offset:1px}
+#album .passportHead{
+ position:relative;display:flex;align-items:center;gap:10px;flex:none;
+ background:radial-gradient(ellipse at 10% 0%,#296978,transparent 90%),#1d425f;
+ color:#fffbef;padding:14px 14px 12px 20px;border-bottom:3px solid #deb35a
+}
+#album .passportHead::after{content:'';position:absolute;pointer-events:none;inset:5px;border:1px dashed #e7d5936b;border-radius:13px 13px 4px 4px}
+#album .passportHead small{display:block;color:#f5d990;letter-spacing:1.6px;white-space:nowrap;font:700 10px/14px 'CP Noto',sans-serif}
+#album .passportHead h2{color:inherit;font:400 27px/32px 'CP Jua',sans-serif;text-align:left}
+#passportTotal{white-space:nowrap;margin-left:auto;font:400 16px/22px 'CP Jua',sans-serif;color:#ffe294}
+#album #closeBook{flex:none;background:#fff8e9;color:#1b425c;width:44px;height:44px;font-size:26px}
+#album .passportTabs{
+ display:grid;grid-template-columns:1fr 1fr;flex:none;gap:4px;padding:3px;
+ margin:var(--page-gap) var(--page-gutter) 0;border-radius:15px;background:#eee4cd;
+ box-shadow:inset 0 1px 3px #76582b30,0 1px #fff
+}
+#album .passportTabs button{
+ border:none;background:none;box-shadow:none;min-height:44px;padding:0;margin:0;border-radius:12px;
+ color:#495869;font:400 17px/20px 'CP Jua',sans-serif
+}
+#album .passportTabs button[aria-pressed=true]{
+ background:var(--ui-teal,#20576c);box-shadow:inset 0 1px #ffffff40,0 1px 1px #18395230;color:#fffcf1
+}
+#gardenJournal,#cardCollection{
+ min-height:0;padding:var(--page-gap) var(--page-gutter) var(--page-gutter);
+ overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a7ae9b transparent
+}
+/* Match the stamp page so changing tabs never moves the header or close button.
+   The fixed 54px comprises the 4px row gap and a 44px pager with 6px clearance. */
+#cardCollection{
+ height:calc(3 * var(--page-gap) + var(--banner-height) + 2 * var(--slot-size) + 54px + var(--detail-height) + var(--page-gutter))
+}
+#album .passportLeaf,#album .stampSlot{touch-action:pan-y pinch-zoom}
+.passportView{
+ position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:start;justify-content:center;
+ height:var(--banner-height);background-color:#51767a;background-position:center;background-size:cover;
+ padding:0 14px;border-radius:14px;overflow:hidden;color:#fffef4
+}
+.passportView::before{
+ content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;
+ background:linear-gradient(95deg,#102e49e0,#143c56ac 32%,#1238530d 70%);
+ box-shadow:inset 0 0 0 1px #57451b30
+}
+#stampGarden{font:400 23px/28px 'CP Jua',sans-serif;text-shadow:0 1px 2px #0c223c66}
+#stampRange{font:400 14px/18px 'CP Jua',sans-serif;color:#fff0be}
+#stampCount{
+ position:absolute;right:12px;top:50%;transform:translateY(-50%);padding:5px 10px;
+ font:400 15px/20px 'CP Jua',sans-serif;border-radius:18px;background:var(--ui-paper,#fff8e9);
+ color:var(--ui-teal,#20576c);box-shadow:0 1px 3px #243e6140
+}
+#stampCount.complete{display:flex;align-items:center;gap:3px;color:var(--ui-leaf,#28735e)}
+#stampCount.complete::before{content:'';width:16px;height:16px;background:url('assets/pastel-garden/icons/check.svg') center/contain no-repeat}
+.stampRow{
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:var(--slot-size);
+ gap:4px;margin-top:var(--page-gap)
+}
+#album .stampSlot{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:44px;
+ background:transparent;border:0;border-radius:12px;margin:0;padding:2px;box-shadow:none;
+ color:var(--ui-ink,#243e61);font:400 14px/16px 'CP Jua',sans-serif
+}
+@media(hover:hover){#album .stampSlot:hover{background:#f6ebcf}}
+#album .stampSlot[aria-pressed=true]{box-shadow:inset 0 0 0 2px #c78c28;background:#fff1c6}
+.passportMark{display:block;width:100%;aspect-ratio:1;max-width:calc(var(--slot-size,90px) - 22px);transform:rotate(var(--tilt,-9deg));pointer-events:none}
+.passportMark svg{display:block;width:100%;height:100%}
+.stampSlot:not(.earned) .passportMark,.earnedSeal:not(.collected) .passportMark{filter:grayscale(1) sepia(.35);opacity:.31}
+.stampSlot.locked .passportMark{opacity:.18}
+#album .stampSlot.locked{color:#71685c}
+#album .stampSlot.earned{color:var(--ui-leaf,#28735e)}
+.sealIndex{display:flex;align-items:center;justify-content:center;gap:2px;line-height:17px}
+.stampSlot.locked .sealIndex::before{content:'';background:url('assets/interaction/stage-lock.svg') center / contain no-repeat;width:11px;height:12px}
+.stampSlot.earned .sealIndex::before{content:'';background:url('assets/pastel-garden/icons/check.svg') center / contain no-repeat;width:15px;height:15px}
+#stampSheets[data-page="1"] .stampRow{grid-template-columns:repeat(2,minmax(0,1fr))}
+#album #stampSheets[data-page="1"] .stampSlot{
+ display:grid;grid-template-columns:44% 1fr;grid-template-rows:1fr 1fr;column-gap:4px;padding-inline:6px
+}
+#stampSheets[data-page="1"] .passportMark{grid-row:1/3;justify-self:center;max-width:calc(var(--slot-size) - 10px)}
+#stampSheets[data-page="1"] .sealIndex{font-size:17px;line-height:20px;align-self:end}
+#stampSheets[data-page="1"] .sealIndex::after{content:'단계';font-size:13px}
+.sealName{align-self:start;font-size:14px;line-height:20px;white-space:nowrap}
+#album .passportPager{
+ display:grid;grid-template-columns:44px minmax(88px,1fr) 44px;align-items:center;
+ width:min(204px,100%);margin:6px auto 0
+}
+#album .passportPager button{
+ display:grid;place-items:center;margin:0;padding:0;color:var(--ui-ink,#243e61);width:44px;height:44px;
+ background:#fff1cf;border:0;border-radius:12px;box-shadow:inset 0 0 0 2px currentColor,0 2px currentColor
+}
+#album .passportPager button:disabled{color:#706e67;box-shadow:none}
+#passportNext svg{transform:rotate(180deg)}
+.passportPager [role=status]{text-align:center;font:400 16px/20px 'CP Jua',sans-serif}
+#passportAnnouncement{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.pageDots{display:flex;justify-content:center;gap:5px;margin-top:4px}
+.pageDots i{display:block;width:6px;height:6px;border-radius:10px;background:#d3c6ab}
+.pageDots i.active{width:16px;background:var(--ui-teal,#20576c)}
+#stampDetail{
+ margin-top:var(--page-gap);display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:8px;
+ min-height:var(--detail-height);padding:12px;border-radius:14px;border:1px solid var(--ui-edge,#ddc393);
+ background:var(--ui-paper,#fff8e9);box-shadow:inset 0 1px #fff
+}
+.stampInfo{display:grid;gap:2px;word-break:keep-all;color:var(--ui-ink,#243e61);font:400 14px/19px 'CP Jua',sans-serif}
+.stampInfo strong{font:400 17px/22px 'CP Jua',sans-serif;color:var(--ui-teal,#20576c)}
+#stampDetail[data-state=earned] strong{color:var(--ui-leaf,#28735e)}
+#stampDetail[data-state=locked] strong{color:#625d54}
+#stampDetail small{grid-column:1/-1;font:400 12px/17px 'CP Noto',sans-serif;color:#555949;word-break:keep-all}
+#stampDetail button{
+ min-width:92px;background:var(--ui-gold,#ffd34f);color:#183958;padding:0 10px;margin:0;height:44px;
+ border-radius:14px;border:2px solid #234864;box-shadow:0 3px #234864;font:400 16px/1 'CP Jua',sans-serif
+}
+#stampDetail button:disabled{color:#615f5b;background:#eee6d3;border-color:#c9bd9f;box-shadow:none;opacity:1}
+#album #cardCollection p{margin:0 0 10px;font-size:14px;color:#465775}
+#album #postcards{gap:8px}
+#album #postcards button{
+ gap:2px;min-height:74px;padding:8px 12px;border:1px solid var(--ui-edge,#ddc393);border-radius:14px;
+ box-shadow:inset 0 1px #fff;background:var(--ui-paper,#fff8e9);color:var(--ui-ink,#243e61)
+}
+#album #postcards strong,#album #postcards small{background:none;max-width:calc(100% - 74px);padding:0}
+#album #postcards small{font:400 13px/18px 'CP Noto',sans-serif}
+#album #postcards button img{mask-image:linear-gradient(to right,transparent 22%,#0002 58%,#000)}
+#album #postcards button span{
+ background:var(--ui-paper,#fff8e9);color:var(--ui-teal,#20576c);border:1px solid var(--ui-edge,#ddc393);
+ padding:5px 8px;border-radius:14px;line-height:18px
+}
+#album #postcards button:disabled span{color:#696558;background:#f0eadf}
+#album #postcards button[data-earned=true] strong{color:var(--ui-leaf,#28735e)}
+#album #postcards button:not(:disabled):active{border-color:var(--ui-teal,#20576c)}
+#overlay.stageClear .earnedSeal{
+ display:flex;align-items:center;gap:10px;width:100%;min-height:64px;
+ padding:5px 12px;margin:9px 0 1px;border:1.5px dashed #b98b43;border-radius:14px;
+ box-shadow:0 2px #dbc69e;background:#fff3cf;text-align:left;color:#224964;cursor:pointer
+}
+#overlay .earnedSeal .passportMark{flex:none;width:56px;max-width:56px}
+#overlay .earnedSeal b,#overlay .earnedSeal small{display:block;font:400 17px/20px 'CP Jua',sans-serif;word-break:keep-all}
+#overlay .earnedSeal b{color:#236354}
+#overlay .earnedSeal small{font-size:14px}
+#overlay .earnedSeal em{flex:none;margin-left:auto;font:400 16px/19px 'CP Jua',sans-serif}
+@media(max-height:700px),(max-width:359px){
+ #album{--page-gutter:10px;--page-gap:6px;--detail-height:100px}
+ #album .passportHead{padding:9px 10px 8px 16px}
+ #album .passportTabs button{font-size:16px}
+ #stampDetail{padding:8px;gap:6px}
+ #stampDetail button{min-width:84px;font-size:15px}
+ .stampInfo strong{font-size:16px;line-height:20px}
+ .stampInfo{font-size:13px;line-height:17px}
+ .passportView{padding:0 10px}
+ #stampGarden{font-size:20px;line-height:24px}
+ #stampCount{right:8px;font-size:14px;padding:4px 8px}
+ #album #postcards button{padding:6px 8px;min-height:64px}
+ #album #postcards strong{font-size:16px}
+ #album #postcards small{font-size:12px}
+}
+@media(max-width:374px){
+ #album .passportHead{gap:6px;padding-inline:14px 10px}
+ #album .passportHead small{letter-spacing:.55px}
+}
+@media(max-height:600px),(max-width:340px){
+ #album .passportHead h2{font-size:23px;line-height:26px}
+ #album .passportHead small{letter-spacing:.9px}
+ #passportTotal{font-size:14px}
+ #stampSheets[data-page="1"] .sealIndex{font-size:15px}
+ .sealName{font-size:12px}
+ #overlay .earnedSeal .passportMark{width:44px}
+ #overlay.stageClear .earnedSeal{min-height:52px;gap:7px;padding:4px 8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .fresh .passportMark{animation:seal-press .5s cubic-bezier(.3,.76,.5,1.25) both}
+ @keyframes seal-press{0%{opacity:0;transform:scale(1.65) rotate(-24deg)}55%{opacity:1;transform:scale(.9) rotate(-6deg)}100%{transform:scale(1) rotate(var(--tilt,-9deg))}}
+}

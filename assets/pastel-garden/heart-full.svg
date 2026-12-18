@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="edge" x1=".28" x2=".68" y1=".07" y2=".96">
+      <stop stop-color="#ff966e"/>
+      <stop offset=".24" stop-color="#ff6657"/>
+      <stop offset=".53" stop-color="#f44448"/>
+      <stop offset=".81" stop-color="#cc2540"/>
+      <stop offset=".96" stop-color="#a51930"/>
+      <stop offset="1" stop-color="#bd193c"/>
+    </linearGradient>
+    <linearGradient id="bevel" x1=".14" x2=".84" y1=".15" y2=".86">
+      <stop stop-color="#ffa173"/>
+      <stop offset=".21" stop-color="#ff8374"/>
+      <stop offset=".52" stop-color="#fc5e58"/>
+      <stop offset=".74" stop-color="#f02b42"/>
+      <stop offset=".96" stop-color="#bf1238"/>
+      <stop offset="1" stop-color="#db3146"/>
+    </linearGradient>
+    <radialGradient id="face" cx=".24" cy=".18" r=".91">
+      <stop stop-color="#ffbba3"/>
+      <stop offset=".4" stop-color="#ff635f"/>
+      <stop offset=".75" stop-color="#ff314f"/>
+      <stop offset="1" stop-color="#ed1c43"/>
+    </radialGradient>
+    <radialGradient id="lobe" cx=".72" cy=".18" r=".34">
+      <stop stop-color="#ff9b75"/>
+      <stop offset="1" stop-color="#ff8866" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="flame" cx=".48" cy="1" r=".53">
+      <stop stop-color="#ff704f"/>
+      <stop offset="1" stop-color="#ff4c40" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shine" x1=".17" x2=".7" y1=".87" y2=".05">
+      <stop stop-color="#ffc69c" stop-opacity="0"/>
+      <stop offset=".46" stop-color="#ffeccc"/>
+      <stop offset=".7" stop-color="#fff9e8"/>
+      <stop offset="1" stop-color="#ffd1ab" stop-opacity=".15"/>
+    </linearGradient>
+    <linearGradient id="rim" x1=".3" x2=".68" y1=".8" y2=".3">
+      <stop stop-color="#ffd5a1" stop-opacity="0"/>
+      <stop offset=".48" stop-color="#ffdfb1"/>
+      <stop offset="1" stop-color="#ffd7ae" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-30%" width="140%" height="160%">
+      <feGaussianBlur stdDeviation="1.35"/>
+    </filter>
+    <path id="cut" d="M63 107C56 107 12 68 12 41C12 25 23 15 38 15C51 15 58 24 61 28Q64 31 67 27C73 19 80 15 90 15C105 15 115 26 115 41C115 68 71 107 63 107Z"/>
+  </defs>
+  <path fill="url(#edge)" d="M64 117C59 117 56 114 50 109C39 100 5 71 5 44C5 23 18 10 37 10C49 10 57 16 62 22Q64 24 66 22C71 16 79 10 91 10C110 10 123 23 123 44C123 71 89 100 78 109C72 114 69 117 64 117Z"/>
+  <path fill="url(#bevel)" d="M63 113C59 113 56 110 50 105C39 96 6 67 6 42C6 23 19 11 37 11C49 11 57 17 62 23Q64 25 66 23C71 17 79 11 91 11C108 11 120 24 120 42C120 67 87 96 76 105C70 110 67 113 63 113Z"/>
+  <g filter="url(#soft)">
+    <use href="#cut" fill="url(#face)"/>
+    <use href="#cut" fill="url(#lobe)"/>
+    <use href="#cut" fill="url(#flame)"/>
+    <path fill="#d12247" opacity=".23" d="M52 19Q61 27 64 26Q67 27 73 20Q67 28 63 48Q59 30 52 19Z"/>
+    <path fill="url(#shine)" d="M12 55C5 28 27 6 49 18C26 15 16 33 12 55Z"/>
+    <path fill="url(#rim)" d="M15 53C18 71 46 99 60 106C39 86 29 76 15 53Z"/>
+  </g>
+  <path fill="url(#shine)" d="M12 50C8 26 28 9 48 18C28 16 17 29 12 50Z"/>
+  <path fill="#fff0d3" opacity=".62" d="M18 29Q24 19 34 18Q25 19 18 29Z"/>
+  <path fill="url(#shine)" opacity=".75" d="M66 32C72 19 84 11 102 18C84 16 76 24 66 32Z"/>
+  <path fill="url(#rim)" opacity=".58" d="M17 59Q25 79 51 101Q27 77 17 59Z"/>
+</svg>

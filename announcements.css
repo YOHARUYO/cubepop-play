@@ -8,6 +8,7 @@
 .announcementDynamic{display:inline-block;flex:none;font-family:"CP Jua",sans-serif;font-weight:400;font-style:normal;font-synthesis:none;font-size:calc(46px * var(--number-fit,1));color:#ffcd36;-webkit-text-stroke:4px #142b4e;paint-order:stroke fill;line-height:1;padding:4px 3px 8px;text-shadow:0 2px #142b4e,0 3px #142b4e,0 4px #142b4e;letter-spacing:0;overflow-wrap:anywhere;max-width:100%;}
 .announcementDynamic.announcementSmall{font-size:calc(23px * var(--number-fit,1));color:#fff0c6;-webkit-text-stroke:3px #142b4e;padding-bottom:3px;letter-spacing:.4px;}
 .combo .announcementDynamic{font-size:calc(44px * var(--number-fit,1));}
+.combo .announcementRow:first-child .announcementDynamic{color:var(--combo-accent,#ffcd36);}
 .combo .secondary .announcementDynamic{font-size:calc(31px * var(--number-fit,1));-webkit-text-stroke:3px #142b4e;}
 .announcementArt.wrap .announcementRow{flex-wrap:wrap;}
 .announcementDynamic.announcementFallback{font-size:26px;color:#fff0c6;-webkit-text-stroke:3px #142b4e;}

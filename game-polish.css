@@ -1,0 +1,153 @@
+/* The three-slice renderer owns the bevel. Keep its label above the artwork. */
+body button[data-skin]{
+ position:relative;isolation:isolate;overflow:visible!important;
+ background:none!important;border-color:transparent!important;box-shadow:none!important;
+ color:var(--j-ink);touch-action:manipulation;cursor:pointer;white-space:nowrap
+}
+body button[data-skin]::before{
+ content:"";display:block;position:absolute;z-index:-1;top:-1px;left:0;width:100%;
+ height:calc(100% + 7px);background:var(--button-art) center/100% 100% no-repeat;pointer-events:none
+}
+body button[data-skin]:is(#homeHearts,#mapHearts,#homePassport,#gardenBook,#closeBook,#closeHearts,#stampDetail button,#heartDialog button,#passportPrev,#passportNext,#setModal .tutorialReplay,#setModal .close){
+ border:0!important
+}
+body.mHome #homeHearts,body.mHome #homePassport,body.mMap #gardenBook,body.mMap #mapHearts{position:absolute}
+#homeHearts[data-skin],#mapHearts[data-skin]{width:122px;gap:2px}
+#homeHearts[data-skin] .heartTime,#mapHearts[data-skin] .heartTime{margin-left:0;width:48px;font-size:14px}
+body.mHome #homePassport[data-skin],body.mMap #gardenBook[data-skin]{gap:2px}
+body.mHome #homePassport svg,body.mMap #gardenBook svg{width:24px;height:27px;display:block}
+body button[data-skin]:disabled::before{filter:grayscale(.85);opacity:.65}
+body button[data-skin]:not(:disabled):active{transform:translateY(2px)}
+body button[data-skin]:focus-visible{outline:3px solid #147a96;outline-offset:3px}
+#setModal .uiHead .close,#heartDialog #closeHearts,#album #closeBook{width:44px;height:44px;font-size:0;position:relative}
+#setModal .uiHead .close::after,#heartDialog #closeHearts::after,#album #closeBook::after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(45deg,transparent 44%,#243e61 45% 55%,transparent 56%) center/16px 16px no-repeat,
+            linear-gradient(-45deg,transparent 44%,#243e61 45% 55%,transparent 56%) center/16px 16px no-repeat;
+ pointer-events:none
+}
+body button[data-skin="node-ivory"]::before{top:-2.5px}
+#heartDialog .heartActions{gap:12px 10px}
+#heartDialog .heartActions button{font-size:17px}
+@media(max-width:360px){
+ #homeHearts[data-skin],#mapHearts[data-skin]{width:108px}
+ #mapHearts[data-skin] .heartGem{width:24px;height:24px}
+ #heartDialog .heartActions button{font-size:16px}
+}
+/* The visible plane of the 44 x 51 node sits at 24.5px. Center it on the 44px hit target. */
+body.mPlay .gameBrand :is(.topBack.cpButton,#guideMove.cpButton,.controls){top:8px}
+body.mPlay .gameBrand #guideMove.cpButton{left:48px;margin:0;top:8px;color:#29435b}
+body.mPlay .gameBrand .controls{right:0}
+body.mPlay .gameBrand .cpButton .cpSurface,
+body.mMap .mapHead .backBtn .hmSurface{top:-2.5px}
+body.mPlay .gameBrand .cpButton .cpLabel,
+body.mPlay .gameBrand .controls .cpLabel{
+ display:flex;position:absolute;inset:0;justify-content:center;align-items:center;width:44px;height:44px;max-width:none;line-height:0;margin:0;padding:0
+}
+body.mPlay .gameBrand .cpLabel img,body.mPlay .gameBrand .controls .cpLabel img{
+ width:24px;height:24px;flex:0 0 24px;display:block;margin:0;padding:0;object-fit:contain
+}
+body.mPlay .gameBrand #guideMove .hintLamp{display:block;flex:none;stroke:#29435b}
+body.mPlay .hintLamp .bulb{fill:#ffcf44}
+body.mPlay .hintLamp .lampShine{stroke:#fff9d4;stroke-width:1.7}
+body.mPlay #guideMove[aria-pressed=true] .bulb{fill:#fff8d8}
+/* Preserve programmatic focus after closing a dialog. Only keyboard navigation draws a focus ring. */
+:root:not([data-keyboard]) body :is(#guideMove, #heartDialog button, #album button, #ovBtns .cpButton, #setModal button, #restartConfirm button):focus{outline:none!important}
+:root[data-keyboard] body.mPlay .gameBrand #guideMove:focus-visible{outline:2px solid #147a96;outline-offset:2px}
+body.mPlay .gameBrand #guideMove{-webkit-tap-highlight-color:transparent}
+body.mMap #gardenBook[data-skin]{top:calc(12px + env(safe-area-inset-top,0px))}
+body.mMap #mapHearts[data-skin] .heartGem{width:26px;height:26px}
+body.mPlay .gameBrand .cpButton:active:not(:disabled) :is(.cpLabel,.cpSurface){transform:translateY(2px)}
+body.mPlay .gameBrand :is(.controls button,.topBack):disabled .cpLabel{opacity:.62}
+body.mPlay .gameBrand .controls button:disabled .cpSurface{opacity:.6}
+body.mPlay #stageHearts img,.failedHeart img{vertical-align:middle;object-fit:contain}
+body.mPlay #stageHearts{height:17px;bottom:0;gap:3px}
+body.mPlay #stageHearts small{color:#6e4651}
+body.mPlay #stageHearts strong{margin-right:2px}
+body.mPlay .failedHeart{display:flex;align-items:center;justify-content:center;gap:5px}
+/* Reallocate existing goal padding so a hint never resizes the puzzle. */
+body.mPlay .goalsCard.card:has(.missionLine:not([hidden])){--task-height:42px}
+body.mPlay .goalsCard.card:has(.missionLine:not([hidden])) #goals{min-height:58px}
+body.mPlay .goalsCard.card:has(.missionLine:not([hidden])) #goals .hudGoal{
+ height:46px;min-height:46px;padding-block:0 6px
+}
+body.mPlay .goalsCard.card:has(.missionLine:not([hidden])) #goals .hudGoal .hudValue{height:36px;min-height:36px}
+body.mPlay .goalsCard.card:has(.missionLine:not([hidden])) #goals .hudGoal .hudCompactCheck{top:10px}
+body.mPlay .goalsCard.card #journeyStatus.missionLine{
+ display:grid;align-items:center;padding:0;overflow:visible;text-align:center;font-size:14px
+}
+.challengeGoal{
+ box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:9px;
+ padding:0 7px;height:40px;border-radius:13px;background:linear-gradient(#fff3cf,#fff9e7);
+ border:1px solid #e5ceb0;box-shadow:inset 0 2px 3px #b4783119,0 1px #ffffffe6;
+ color:#243e61;font:400 16px/20px 'CP Jua',sans-serif
+}
+.challengeTitle{
+ display:inline-flex;align-items:center;justify-content:center;flex:none;
+ background:var(--ui-teal);box-shadow:inset 0 1px #ffffff40;
+ color:#fffced;font:400 14px/23px 'CP Jua',sans-serif;border-radius:9px;
+ padding:0 9px;letter-spacing:.3px
+}
+.challengeArt{display:block;width:58px;height:33px;flex:none;overflow:visible}
+.challengeTask{min-width:0;white-space:nowrap}
+.challengeState{display:flex;align-items:center;justify-content:center;gap:4px;color:#226555;white-space:nowrap}
+.challengeState:empty{display:none}
+.challengeState img{width:19px;height:19px}
+.challengeGoal.complete{background:linear-gradient(#e6f1d9,#f4fae9);border-color:#b3c8ac}
+.challengeGoal.complete .challengeArt{filter:grayscale(.55);opacity:.54}
+.challengeGoal.complete .challengeTask{color:#637165}
+.challengeGoal.complete .challengeTitle{background:var(--ui-leaf)}
+.challengeGoal.expired{background:#f3ecdf;border-color:#d4c6ac}
+.challengeGoal.expired .challengeTitle{background:#786d5f}
+.challengeGoal.expired .challengeState{color:var(--ui-red)}
+.challengeGoal.expired .challengeArt{opacity:.65;filter:grayscale(.7)}
+/* A visible hint or a new challenge state must not move the board by even a pixel. */
+body.mPlay .goalsCard.card:has(.gardenChallenge:not([hidden])){--task-height:59px;row-gap:4px!important}
+body.mPlay .goalsCard.card #journeyStatus.gardenChallenge{grid-template-rows:40px 19px;grid-template-columns:minmax(0,1fr)}
+body.mPlay .goalsCard.card:has(.gardenChallenge) #gimmickHud .gmCards{min-height:52px;padding-block:2px 0}
+body.mPlay .goalsCard.card:has(.gardenChallenge) #gimmickHud .gmCards .hudGoal{min-height:50px;height:50px;padding-block:0 6px}
+body.mPlay .goalsCard.card:has(.gardenChallenge) #gimmickHud .gmCards .hudValue{height:40px;min-height:40px}
+body.mPlay .goalsCard.card:has(.gardenChallenge) #gimmickHud .gmCards .hudTrack{bottom:3px}
+body.mPlay .goalsCard.card:has(.gardenChallenge) #gimmickHud .gmCards .hudCompactCheck{top:12px}
+body.mPlay .goalsCard.card:has(.gardenChallenge) .gmCards[data-stacked=true] .hudCompactCheck{top:3px}
+.challengeGuide{color:#5a5749;font:400 13px/18px var(--ui-title);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hintActive .challengeGuide{color:var(--ui-leaf)}
+.challengeGuide[data-finish]{justify-self:center;padding-inline:10px;border-radius:10px;background:#deeee2;color:#14604d;max-width:100%;white-space:nowrap}
+.challengeGuide[data-finish="ready"]{color:#663709;background:linear-gradient(#fff4ac,#ffd968);box-shadow:inset 0 -1px #dda437}
+#finishMark{position:absolute;inset:0;pointer-events:none;z-index:4;width:100%;height:100%}
+@media(prefers-reduced-motion:no-preference){
+ #finishMark .gleam{animation:finishGleam 1.4s ease-in-out infinite alternate}
+ @keyframes finishGleam{to{opacity:.25}}
+}
+.challengeSlot{min-width:0}
+@media(max-width:440px){
+ .challengeGoal{gap:6px;padding-inline:4px;font-size:clamp(13px,3.88vw,16px)}
+ .challengeTitle{font-size:13px;padding:0 7px}
+ .challengeArt{width:48px}
+ .challengeState{font-size:13px;gap:2px}
+}
+@media(max-width:359px){
+ .challengeGoal{padding-inline:2px;gap:4px}
+ .challengeTitle{padding-inline:5px;font-size:12px;letter-spacing:0}
+ .challengeArt{width:42px}
+ .challengeState img{width:16px;height:16px}
+}
+#overlay.stageClear .postcardWin{min-height:56px;margin-top:7px}
+#overlay.stageClear .earnedSeal{margin-top:6px}
+@media(max-height:740px){
+ #overlay.stageClear .postcardWin{min-height:42px;padding:5px;margin-top:5px}
+ #overlay.stageClear .earnedSeal{margin-top:5px;padding-block:3px;min-height:52px}
+ #overlay.stageClear .earnedSeal .passportMark{width:44px}
+ #overlay.stageClear .scHead{padding-block:12px 4px}
+ body.mPlay #overlay.stageClear #ovStars{margin-bottom:4px}
+}
+@media(max-height:620px){
+ body.mPlay .coreResultLayer.stageClearLayer{padding:7px 12px 14px}
+ #overlay.stageClear .scHead{padding-block:8px 2px}
+ #overlay.stageClear .postcardWin{margin-top:4px;min-height:34px;padding:3px}
+ #overlay.stageClear .scDetails{margin-top:3px}
+ #overlay.stageClear .scCriterion{margin-top:1px}
+ #overlay.stageClear .scNumber{min-height:36px}
+ #overlay.stageClear .scLabel{margin:0}
+ #overlay.stageClear .earnedSeal{margin-top:4px}
+}

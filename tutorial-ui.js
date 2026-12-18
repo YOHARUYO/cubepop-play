@@ -11,6 +11,52 @@
   guideContent.setAttribute('aria-label','튜토리얼 설명');
   let handPixels=[];
   const handReady=new Promise(resolve=>{if(root.__SIM){resolve();return;}const img=$('tutorialHand');const ready=()=>{const c=document.createElement('canvas');c.width=c.height=40;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,40,40);const data=ctx.getImageData(0,0,40,40).data;for(let y=0;y<40;y++)for(let x=0;x<40;x++)if(data[(y*40+x)*4+3]>16)handPixels.push({x:x+.5,y:y+.5});refresh();resolve();};if(img.complete&&img.naturalWidth)Promise.resolve().then(ready);else img.addEventListener('load',ready,{once:true});});
+  const banner=document.createElement('div');
+  banner.id='lessonBanner';banner.hidden=true;banner.setAttribute('aria-hidden','true');
+  banner.innerHTML='<i>✦</i><img alt=""><i>✦</i>';
+  overlay.append(banner);
+  let flourish=null,shownBomb=null;
+  function dismissBanner(){
+    flourish?.cancel();flourish=null;banner.hidden=true;
+  }
+  function announce(kind){
+    dismissBanner();
+    const art=banner.querySelector('img');
+    art.src='assets/announcements/'+kind+'.png';banner.dataset.kind=kind;
+    banner.hidden=false;banner.style.visibility='hidden';
+    if(root.__SIM)return;
+    const reduced=root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const delay=kind==='lets-roll'&&$('iris').style.display==='block'?480:0;
+    const frames=reduced?[{opacity:1},{opacity:1,offset:.85},{opacity:0}]:[
+      {opacity:0,transform:'scale(.65) translateY(10px) rotate(-5deg)'},
+      {opacity:1,transform:'scale(1.06) translateY(-3px) rotate(1deg)',offset:.14},
+      {opacity:1,transform:'scale(1) translateY(0)',offset:.25},
+      {opacity:1,transform:'scale(1) translateY(0)',offset:.82},
+      {opacity:0,transform:'scale(.98) translateY(-10px)'}];
+    const fx=banner.animate(frames,{delay,duration:kind==='lets-roll'?1250:940,easing:'ease-out',fill:'both'});
+    flourish=fx;fx.onfinish=()=>{if(flourish===fx)dismissBanner();};
+  }
+  function placeBanner(b,rects,v){
+    if(banner.hidden)return;
+    // Use only the space outside both the instruction and the active pieces.
+    const top=Math.min(b.y,...rects.map(r=>r.y)),bottom=Math.max(b.bottom,...rects.map(r=>r.bottom));
+    const before=top-v.y-26,after=v.bottom-bottom-48;
+    const width=Math.min(v.width-80,banner.dataset.kind==='lets-roll'?246:178,Math.max(before,after)*5);
+    if(width<90){banner.style.visibility='hidden';return;}
+    banner.style.setProperty('--art-width',width+'px');
+    const above=before>=width/5;
+    let y=above?top-width/10-16:bottom+width/10+36;
+    // Keep the current bomb task legible behind the brief POPPED! artwork.
+    const goal=$('practiceGoal')?.getBoundingClientRect();
+    if(above&&goal?.height&&goal.bottom>y-width/10-5&&goal.top<y+width/10+5){
+      const safe=goal.top-width/10-5;
+      if(safe>=v.y+width/10+10)y=safe;
+      else if(after>=width/5)y=bottom+width/10+36;
+    }
+    banner.style.top=y+'px';
+    banner.style.left=(v.x+v.width/2)+'px';banner.style.visibility='visible';
+  }
+  document.addEventListener('pointerdown',dismissBanner,{capture:true,passive:true});
   let observing=false,observer=null,raf=0,completed=null,lastLesson=null;
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const box=(x,y,width,height)=>({x,y,width,height,right:x+width,bottom:y+height});
@@ -89,7 +135,7 @@
     observer?.disconnect();observer=null;
   }
   function clear(){
-    overlay.hidden=true;stopWatching();
+    dismissBanner();overlay.hidden=true;stopWatching();delete overlay.dataset.hint;
     if(raf){root.cancelAnimationFrame(raf);raf=0;}
     $('tutorialHoles').innerHTML='';$('tutorialTargets').innerHTML='';
     $('tutorialHand').hidden=true;$('tutorialArrow').hidden=true;$('tutorialDirection').hidden=true;$('tutorialHandLink').hidden=true;
@@ -101,15 +147,23 @@
     if(root.ResizeObserver){observer=new root.ResizeObserver(refresh);observer.observe($('board'));observer.observe(card);}
   }
   function sync(){
-    if(lessonState!==lastLesson){completed=null;lastLesson=lessonState;}
+    const changed=lessonState!==lastLesson;
+    if(changed){completed=null;lastLesson=lessonState;shownBomb=null;dismissBanner();}
+    const hint=root.Journey?.guide();
     if(lessonState?.complete&&!busy){completed=lessonState;clear();return;}
-    const active=document.body.classList.contains('mPlay')&&(armedWild||(lessonState&&(lessonState!==completed||busy)));
+    const active=document.body.classList.contains('mPlay')&&(hint||armedWild||(lessonState&&(lessonState!==completed||busy)));
     if(!active){clear();return;}
-    overlay.hidden=false;overlay.dataset.phase=armedWild?'pick':lessonState.phase;
+    overlay.hidden=false;overlay.dataset.phase=hint?.phase||(armedWild?'pick':lessonState.phase);
+    overlay.dataset.hint=String(!!hint);
+    if(changed&&lessonState?.phase==='roll')announce('lets-roll');
+    if(!busy&&lessonState?.phase==='tap'&&lessonState.bomb&&lessonState.bomb!==shownBomb){
+      shownBomb=lessonState.bomb;announce('popped');
+    }
+    if(busy||armedWild)dismissBanner();
     const observingEffect=!!lessonState&&(busy||lessonState.phase==='resolving');
     overlay.dataset.observing=String(observingEffect);
     // Remove stale roll instructions immediately; layout runs on the next frame.
-    if(observingEffect||armedWild||lessonState?.phase!=='roll'){
+    if(observingEffect||armedWild||overlay.dataset.phase!=='roll'){
       $('tutorialDirection').hidden=true;$('tutorialArrow').hidden=true;
     }
     if(observingEffect){
@@ -118,13 +172,24 @@
     }
     const dir=lessonState?.definition.direction,words={E:'오른쪽으로',W:'왼쪽으로',N:'위로',S:'아래로'};
     if(!observingEffect&&lessonState?.phase==='roll'&&!armedWild)$('guideText').textContent=stageNo===0
-      ? '큐브를 누르고 있으면 실제 옆면 배치가 보여요. 왼쪽 면을 위로 올리려면 오른쪽으로 굴려 세 색을 맞춰요.'
-      : '손끝이 가리키는 큐브를 '+words[dir]+' 굴려요. 밝은 큐브의 윗면 색을 맞춰요.';
-    $('exitLesson').hidden=!lessonState;$('exitLesson').disabled=busy;
-    $('cancelPick').hidden=!armedWild;
+      ? '누르면 실제 옆면이 보여요. 왼쪽 면이 위로 오도록 오른쪽으로 밀어 같은 색 3개를 이어요.'
+      : lessonState.explore?'테두리 안의 큐브를 누르고 옆면을 살펴보세요. 어느 쪽으로 굴리면 될까요?': '손끝이 가리키는 큐브를 '+words[dir]+' 굴려요. 밝은 큐브의 윗면 색을 맞춰요.';
+    if(hint){
+      const cost=document.createElement('span');
+      cost.className='hintCost';cost.textContent=hint.cost;
+      $('guideCount').replaceChildren(hint.label+' ',cost);
+      $('guideTitle').textContent=hint.title;
+      $('guideText').textContent=hint.text;$('guideNote').textContent='다른 방향이나 칸은 횟수를 쓰지 않아요.';
+    }
+    const exit=$('exitLesson');
+    exit.hidden=!lessonState&&!hint;exit.disabled=busy;
+    exit.querySelector('span').textContent=hint?'닫기':'종료';
+    exit.setAttribute('aria-label',hint?'힌트 닫기':'연습 종료');
+    $('cancelPick').hidden=!armedWild||!!hint;
     hideRollPreview();watch();refresh();
   }
   function targets(){
+    const hint=root.Journey?.guide();if(hint)return hint.targets;
     if(armedWild)return lessonState?[...pickableCells].map(key=>entityAt(key)).filter(Boolean):grid.flat().filter(c=>c?.el.classList.contains('pickable'));
     if(!lessonState)return [];
     const {phase,definition,bomb}=lessonState;
@@ -149,11 +214,12 @@
     $('tutorialHoles').innerHTML=observingEffect?`<rect x="${board.x}" y="${board.y}" width="${board.width}" height="${board.height}" fill="black"/>`:projections.map(p=>`<polygon points="${pointsAttr(p.silhouette)}" fill="black"/>`).join('');
     $('tutorialTargets').innerHTML=projections.length?['#243E61','#FFDB76'].map((color,i)=>`<polygon points="${pointsAttr(projections[0].top)}" fill="none" stroke="${color}" stroke-width="${i?2.3:4}" stroke-linejoin="round"/>`).join(''):'';
     const phase=overlay.dataset.phase,hand=$('tutorialHand'),arrow=$('tutorialArrow'),direction=$('tutorialDirection');
-    const showDirection=!observingEffect&&phase==='roll'&&rects.length&&!facePreview.classList.contains('lessonFacePreview');
+    const showDirection=!lessonState?.explore&&!observingEffect&&phase==='roll'&&rects.length&&!facePreview.classList.contains('lessonFacePreview');
     direction.hidden=!showDirection;arrow.hidden=!showDirection;
-    const angle=({E:0,S:90,W:180,N:270})[lessonState?.definition.direction]||0;
+    const dir=root.Journey?.guide()?.dir||lessonState?.definition.direction;
+    const angle=({E:0,S:90,W:180,N:270})[dir]||0;
     direction.dataset.vertical=String(angle===90||angle===270);arrow.style.transform=`rotate(${angle}deg)`;
-    $('directionText').textContent=({E:'오른쪽으로 굴리기',W:'왼쪽으로 굴리기',N:'위로 굴리기',S:'아래로 굴리기'})[lessonState?.definition.direction]||'';
+    $('directionText').textContent=({E:'오른쪽으로 굴리기',W:'왼쪽으로 굴리기',N:'위로 굴리기',S:'아래로 굴리기'})[dir]||'';
     // Exit and cancel live inside the measured card, with their own 44px hit areas.
     card.style.maxHeight='';card.dataset.docked='false';guideContent.removeAttribute('tabindex');
     const cardBounds=card.getBoundingClientRect();
@@ -165,6 +231,7 @@
       if(available>=90){card.dataset.docked='true';card.style.maxHeight=available+'px';guideContent.tabIndex=0;const compact=card.getBoundingClientRect();b=placeTutorial(reservations,compact.width,compact.height,viewport,0,0,rects[0],observingEffect);b.tail='none';}
     }
     overlay.dataset.placementFallback=String(!!b.fallback);
+    placeBanner(b,rects,viewport);
     card.style.left=b.x+'px';card.style.top=b.y+'px';card.dataset.tail=observingEffect?'none':b.tail;
     const focus=rects[0],cx=focus?focus.x+focus.width/2:b.cx,cy=focus?focus.y+focus.height/2:b.cy;
     card.style.setProperty('--tail-x',clamp(cx-b.x,22,b.width-22)+'px');card.style.setProperty('--tail-y',clamp(cy-b.y,22,b.height-22)+'px');
@@ -182,7 +249,16 @@
   }
 
   function refresh(){if(!overlay.hidden&&!raf&&!root.__SIM&&root.requestAnimationFrame)raf=root.requestAnimationFrame(layout);}
-  $('exitLesson').addEventListener('click',()=>{if(busy)return;cancelBoardPointers();unarmWild();clear();goMap();});
+  function retryHint(tip){
+    hideRollPreview();
+    $('guideText').textContent=tip.dir?'횟수는 그대로예요. 테두리 안의 큐브를 '+({E:'오른쪽으로',W:'왼쪽으로',N:'위로',S:'아래로'})[tip.dir]+' 밀어 보세요.':'횟수는 그대로예요. 손끝이 가리키는 칸을 눌러 보세요.';
+    refresh();
+  }
+  $('exitLesson').addEventListener('click',()=>{
+    if(busy)return;
+    if(root.Journey?.guide()){root.Journey.closeHint();$('guideMove').focus({preventScroll:true});return;}
+    cancelBoardPointers();unarmWild();clear();goMap();
+  });
   function showFacePreview(){
     previewCopy=$('guideText').textContent;$('guideText').textContent='가운데는 현재 윗면, 주변은 실제 옆면이에요.';
     facePreview.classList.add('lessonFacePreview');guideContent.insertBefore(facePreview,$('guideText'));
@@ -191,8 +267,8 @@
   function hideFacePreview(){
     if(!facePreview.classList.contains('lessonFacePreview'))return;
     facePreview.classList.remove('lessonFacePreview');previewParent.appendChild(facePreview);
-    if(lessonState?.phase==='roll'&&!busy)$('guideText').textContent=previewCopy;
+    if((lessonState?.phase==='roll'||root.Journey?.guide())&&!busy)$('guideText').textContent=previewCopy;
     refresh();
   }
-  root.TutorialUI={sync,refresh,clear,cubeBounds,placeBubble,placeTutorial,focusCells:targets,cubeProjection,handCue,handReady,showFacePreview,hideFacePreview};
+  root.TutorialUI={sync,refresh,clear,retryHint,cubeBounds,placeBubble,placeTutorial,focusCells:targets,cubeProjection,handCue,handReady,showFacePreview,hideFacePreview};
 })(window);

@@ -1,6 +1,28 @@
 /* Presentation only: callers supply already adjudicated entities and bomb targets. */
 (function(root){
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const accents=['','','#ffe16b','#6ff7ed','#ff9dd0','#c6aeff'];
+  const accent=level=>accents[clamp(level,1,5)];
+  // Sound and paint follow the same cue. Keep the real multiplier separate
+  // from the existing three-step particle budget and the removal clock.
+  function cue(event){
+    if(event.finale||event.creation||!event.cells.length)return null;
+    const bursts=event.bursts||[],chain=clamp(event.level||1,1,5);
+    const kind=bursts.length>1?'COMBO':bursts[0]?.type||'pop';
+    return {chain,kind,accent:accent(chain)};
+  }
+  // Perimeter of an actual area hit, including edge-clipped and hollow areas.
+  // Edge i joins projected corners i and (i+1)%4, clockwise from top left.
+  function outline(cells){
+    const keys=new Set(cells.map(c=>c.r+','+c.c)),edges=[];
+    for(const cell of cells){
+      const {r,c}=cell;
+      [[r-1,c],[r,c+1],[r+1,c],[r,c-1]].forEach(([y,x],i)=>{
+        if(!keys.has(y+','+x))edges.push({cell,i});
+      });
+    }
+    return edges;
+  }
   function plan(event){
     const cells=[...new Map(event.cells.map(c=>[c.id,c])).values()].map((c,i)=>({...c,strong:false,popAt:62+(i%3)*8}));
     const byId=new Map(cells.map(c=>[c.id,c]));
@@ -18,7 +40,7 @@
     }
     const level=clamp(event.level||1,1,3);
     for(const c of cells){c.start=c.popAt-62;c.end=c.popAt+42;c.boxW=c.strong?1.9:0;}
-    return {...event,level,cells,coreMs:Math.max(104,...cells.map(c=>c.end))};
+    return {...event,level,cells,cue:cue(event),coreMs:Math.max(104,...cells.map(c=>c.end))};
   }
   function pose(age,start=0,creation=false,reduced=false,strong=false){
     const t=age-start;
@@ -51,6 +73,6 @@
     let sum=0;for(const f of entry.frames||[]){sum+=f.durationMs||0;if(age<sum)return f;}
     return null;
   }
-  const api={plan,pose,frameAt,allocation};
+  const api={plan,pose,frameAt,allocation,cue,outline,accent};
   if(typeof module==='object'&&module.exports)module.exports=api;else root.CubePopEffectsPlan=api;
 })(typeof window==='object'?window:globalThis);

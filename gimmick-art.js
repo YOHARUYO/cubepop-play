@@ -54,7 +54,7 @@
    if(!e.bomb){const ci=root.CubePopGimmicks.pull(e.o,root.CubePopGimmicks.dirs[rotor.direction]).U,shape=stageColors[ci];
     const face=node('svg',{x:x+w-h,y:y+3,width:h-6,height:h-6,viewBox:'0 0 32 32','data-next':ci},g);
     node('rect',{x:0,y:0,width:32,height:32,rx:5,fill:colHex(ci)},face);
-    const glyph=node('g',{color:root.CubePopSymbols.inks[shape]},face);glyph.innerHTML=root.CubePopSymbols.svg(shape).replace('-.5 -.5 1 1','-.26 -.26 .52 .52').replace('<svg ','<svg x="5" y="5" width="22" height="22" ');
+    const glyph=node('g',{color:colInk(ci)},face);glyph.innerHTML=root.CubePopSymbols.svg(shape).replace('-.5 -.5 1 1','-.26 -.26 .52 .52').replace('<svg ','<svg x="5" y="5" width="22" height="22" ');
    }
   }
   // The engine snapshot is the sole source for a gate opening, including groups
@@ -93,7 +93,7 @@
   const s=root.GimmickPlay.displayState(),k=cube.r*6+cube.c,rotor=s.rotors.find(t=>t.r*6+t.c===k),lock=s.locks.find(t=>t.keyState==='carried'&&t.carrierCubeId===cube.logicId);
   if(!rotor&&!lock)return;const extra=document.createElement('div');extra.className='gmPreviewExtra';
   if(rotor){const item=s.cells[k],ci=item&&!item.bomb?root.CubePopGimmicks.pull(item.o,root.CubePopGimmicks.dirs[rotor.direction]).U:null;
-   extra.innerHTML='<span>자동 회전 예정</span>'+(ci===null?'<b>이번 회전 쉬기</b>':'<span>다음 윗면 <i style="background:'+colHex(ci)+'">'+root.CubePopSymbols.svg(stageColors[ci])+'</i></span>');
+   extra.innerHTML='<span>자동 회전 예정</span>'+(ci===null?'<b>이번 회전 쉬기</b>':'<span>다음 윗면 <i style="background:'+colHex(ci)+(vividOn?';color:'+colInk(ci):'')+'">'+root.CubePopSymbols.svg(stageColors[ci])+'</i></span>');
   }
   if(lock)extra.insertAdjacentHTML('beforeend','<span>'+image('groups/crest-'+lock.id+'.png')+' 이 문양의 문을 열어요</span>');bubble.append(extra);
  }

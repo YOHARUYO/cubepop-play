@@ -7,7 +7,7 @@
     play:'<path d="m7 3 14 9-14 9Z" fill="currentColor" stroke="none"/>',
     lock:'<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V6a4 4 0 0 1 8 0v4M12 14v3"/>'
   }[name]||'')+'</svg>';
-  home.innerHTML='<img class="hmArt" src="assets/home-map/home-title-pop.png" alt="" decoding="async"><img class="hmLogo" src="assets/home-map/cubepop-logo-mobile.png" alt="CUBEPOP"><p class="homeSub">굴리고, 맞추고, <span class="homeTaglinePop">팡!</span></p><button class="hmButton hmStart" data-gold="true" onclick="goMap()"><span class="hmLabel">'+icon('play')+'게임 시작</span></button><button class="hmButton hmSettings" onclick="openSettings()"><span class="hmLabel">'+icon('settings')+'설정</span></button>';
+  home.innerHTML='<img class="hmArt" src="assets/home-map/home-title-pop.png" alt="" decoding="async"><img class="hmLogo" src="assets/home-map/cubepop-logo-mobile.png" alt="CUBEPOP"><p class="homeSub">굴리고, 맞추고, <span class="homeTaglinePop">팡!</span></p><button class="hmButton hmStart" data-gold="true" onclick="window.Journey.resume()"><span class="hmLabel">'+icon('play')+'<span id="resumeLabel">게임 시작</span></span></button><button class="hmButton hmSettings journeyMap" onclick="goMap()"><span class="hmLabel"><svg class="hmIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3Zm7-3v15m6-12v15"/></svg>정원 지도</span></button><button class="hmButton hmSettings" onclick="openSettings()"><span class="hmLabel">'+icon('settings')+'설정</span></button>';
   const artWindow=document.createElement('div');artWindow.className='hmArtWindow';home.prepend(artWindow);artWindow.append(home.querySelector('.hmArt'));
   const back=document.querySelector('#mapScr .backBtn');
   back.innerHTML='<span class="hmLabel"><img class="hmIcon" src="assets/pastel-garden/icons/back.svg" alt=""></span>';
@@ -49,8 +49,11 @@
     const available=Math.max(320,viewportHeight-safeTop-safeBottom),scale=Math.min(1,available/p[11]);
     const extra=safeTop+Math.max(0,available-p[11])/2;
     // Alpha >= 32 ink bounds of the approved logo (not its transparent canvas).
-    const logoWidth=Math.min(w,p[0])*scale,inkBottom=w>=1024?934/1536:1067/1254;
-    const logoY=p[1]*scale+extra,subY=logoY+logoWidth*inkBottom+12;
+    const idealWidth=Math.min(w,p[0])*scale,inkBottom=w>=1024?934/1536:1067/1254;
+    const subY=p[1]*scale+extra+idealWidth*inkBottom+12;
+    // Leave the logo below the heart and passport controls, preserving the tagline baseline.
+    const logoWidth=w<600?Math.min(idealWidth,Math.max(104,(subY-12-safeTop-62)/(inkBottom-.166))):idealWidth;
+    const logoY=subY-12-logoWidth*inkBottom;
     // Keep the first cube row (y≈310 in the 1024px-wide art) below the tagline.
     const artWidth=Math.min(w,p[2])*scale,artY=Math.max(p[3]*scale+extra,subY+(w>=768?32:28)+12-artWidth*310/1024);
     const settingsY=Math.min(p[10]*scale+extra,safeTop+available-p[9]-20);
@@ -132,7 +135,15 @@
     cv.style.height=l.height+'px';cv.innerHTML=html;
     paintGarden(l);
     if(document.fonts)document.fonts.load('400 25px "CP Jua"').then(centerNumbers).catch(centerNumbers);else centerNumbers();
-    cv.querySelectorAll('.pnode').forEach(button=>{button.dataset.theme=window.CubePopThemes?.forStage(Number(button.dataset.n))||'sandstone';});
+    cv.querySelectorAll('.pnode').forEach(button=>{
+      const n=Number(button.dataset.n);
+      button.dataset.theme=window.CubePopThemes?.forStage(n)||'sandstone';
+      const badge=button.querySelector('.hmBadge:not(.lock)');
+      if(badge&&progress.stamps?.[n]&&window.StampArt?.svg(n)){
+        badge.classList.add('mapSeal');badge.innerHTML=window.StampArt.svg(n);
+        button.setAttribute('aria-label',button.getAttribute('aria-label')+', 도장 획득');
+      }
+    });
     window.CubePopThemeUI?.mapLayout(l);
     // Layout dimensions are known even when goMap renders before its screen is visible.
     requestAnimationFrame(()=>cv.querySelectorAll('.hmButton').forEach(watch));
@@ -195,6 +206,7 @@
   };
   selectStage=function(idx){
     if(mapAnim||!isStageUnlocked(idx+1))return;
+    if(idx>=6&&!developerMode&&window.Hearts?.state().count===0){window.Hearts.open();return;}
     if(reduced()){startStage(idx);return;}
     mapAnim=true;avatarEl.classList.remove('idle');const target=idx+1;
     const arrive=()=>{avatarStage=target;enterFx(target,()=>launchStage(idx,target));};
@@ -217,19 +229,33 @@
   sc.addEventListener('click',e=>{if(press&&(press.moved||Math.abs(sc.scrollTop-press.scroll)>8)){e.preventDefault();e.stopImmediatePropagation();}press=null;},true);
   sc.addEventListener('keydown',e=>{const node=e.target.closest('.pnode');if(!node)return;const dir=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;if(!dir)return;e.preventDefault();cvNode(Number(node.dataset.n)+dir)?.focus();});
   function cvNode(n){return $('mapCanvas').querySelector('.pnode[data-n="'+n+'"]:not(:disabled)');}
-  let returnFocus=null;
-  function modalSurfaces(){modal.querySelectorAll('button').forEach(button=>{
-    if(!button.querySelector('.hmLabel')){const span=document.createElement('span');span.className='hmLabel';while(button.firstChild)span.appendChild(button.firstChild);button.appendChild(span);}
-    button.classList.add('hmButton');if(button.classList.contains('close')){button.dataset.square='true';button.setAttribute('aria-label','설정 닫기');}watch(button);
-  });}
+  let returnFocus=null,settingsInert=[];
   const originalOpen=openSettings,originalClose=closeSettings;
-  openSettings=function(){originalOpen();if(!document.body.classList.contains('mPlay')){
-    returnFocus=document.activeElement;modal.dataset.homeMap='true';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','도움말 및 설정');
-    document.querySelectorAll('.screen,.app').forEach(e=>e.inert=true);modalSurfaces();modal.querySelector('.close').focus();
-  }};
-  closeSettings=function(){const was=modal.dataset.homeMap;originalClose();if(was){delete modal.dataset.homeMap;modal.removeAttribute('aria-modal');document.querySelectorAll('.screen,.app').forEach(e=>e.inert=false);returnFocus?.focus();returnFocus=null;}};
-  modal.addEventListener('keydown',e=>{if(!modal.dataset.homeMap||e.key!=='Tab')return;const items=[...modal.querySelectorAll('button:not(:disabled),input:not(:disabled)')],first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
-  if(window.MutationObserver)new window.MutationObserver(()=>{if(modal.dataset.homeMap)modal.querySelectorAll('button').forEach(paintButton);}).observe(modal,{attributes:true,subtree:true,attributeFilter:['class','disabled']});
+  openSettings=function(){
+    if(modal.classList.contains('show'))return;
+    returnFocus=document.activeElement;originalOpen();
+    modal.scrollTop=0;modal.querySelector('.modalInner').scrollTop=0;
+    modal.dataset.homeMap='true';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','도움말 및 설정');
+    settingsInert=[...document.querySelectorAll('.screen,.app,#tutorialOverlay,#gimmickHelp')].map(el=>[el,el.inert]);
+    for(const [el] of settingsInert)el.inert=true;
+    modal.querySelector('.close').focus({preventScroll:true});
+  };
+  closeSettings=function(){
+    originalClose();
+    if(!modal.dataset.homeMap)return;
+    delete modal.dataset.homeMap;modal.removeAttribute('aria-modal');
+    for(const [el,prior] of settingsInert)el.inert=prior;
+    settingsInert=[];returnFocus?.focus({preventScroll:true});returnFocus=null;
+  };
+  modal.addEventListener('keydown',e=>{
+    if(!modal.dataset.homeMap)return;
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeSettings();return;}
+    if(e.key!=='Tab')return;
+    const items=[...modal.querySelectorAll('button:not(:disabled),input:not(:disabled)')].filter(b=>b.offsetWidth);
+    const first=items[0],last=items.at(-1);
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  });
   window.addEventListener('resize',()=>{layoutHome();if(document.body.classList.contains('mMap')&&!mapAnim)render(true);});
   window.visualViewport?.addEventListener?.('resize',layoutHome);
   document.fonts?.ready.then(()=>{if(document.body.classList.contains('mMap')&&!mapAnim)render(true);});

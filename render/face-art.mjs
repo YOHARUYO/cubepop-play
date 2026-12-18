@@ -1,6 +1,7 @@
 import './symbols.js';
 export const INKS=globalThis.CubePopSymbols.inks;
 export const symbolPath=globalThis.CubePopSymbols.symbolPath;
+const {inkFor}=globalThis.CubePopSymbols;
 export function drawFace(ctx,color,index,mark=''){
   const size=ctx.canvas.width;ctx.save();ctx.scale(size,size);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);
   if(mark==='W'){
@@ -16,6 +17,6 @@ export function drawFace(ctx,color,index,mark=''){
   ctx.translate(.5,.5);
   if(mark==='W'){
     ctx.fillStyle='#fffdf1';ctx.beginPath();for(let i=0;i<8;i++){const a=-Math.PI/2+i*Math.PI/4,r=i%2?.095:.32;ctx[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();
-  }else if(mark!=='plain'){if(mark==='H'||mark==='V')ctx.scale(.7,.7);symbolPath(ctx,index);ctx.fillStyle=mark==='H'||mark==='V'?'#514c3f':INKS[index];ctx.fill();}
+  }else if(mark!=='plain'){if(mark==='H'||mark==='V')ctx.scale(.7,.7);symbolPath(ctx,index);ctx.fillStyle=mark==='H'||mark==='V'?'#514c3f':inkFor(index,color);ctx.fill();}
   ctx.restore();
 }

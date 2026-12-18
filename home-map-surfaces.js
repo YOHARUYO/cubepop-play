@@ -13,9 +13,10 @@
     const path=node?.path||'assets/home-map/'+id+'.png',key=node?.key||'sandstone:'+id;
     const [iw,ih,x,y,w,h]=node?.window||windows[id],dh=height+7;
     if(square){const k=Math.min(width/w,dh/h);return {id,iw,ih,path,key,theme:node?.theme||'sandstone',parts:[[x,y,w,h,(width-w*k)/2,(dh-h*k)/2,w*k,h*k]]};}
-    const k=dh/h,cap=350*k,mid=width-2*cap,sw=w-700,e=.6;
-    if(mid<16)throw Error('Horizontal surface needs wider click box');
-    return {id,iw,ih,path,key,theme:'sandstone',parts:[[x,y,350+e/k,h,0,0,cap+e,dh],[x+350,y,sw+e*sw/mid,h,cap,0,mid+e,dh],[x+w-350,y,350,h,width-cap,0,cap,dh]]};
+    // Compact controls use a narrower source cap, preserving the corner scale.
+    const k=dh/h,trim=Math.min(350,Math.floor((width-16)/(2*k))),cap=trim*k,mid=width-2*cap,sw=w-2*trim,e=.6;
+    if(trim<1||mid<15.99)throw Error('Horizontal surface needs wider click box');
+    return {id,iw,ih,path,key,theme:'sandstone',parts:[[x,y,trim+e/k,h,0,0,cap+e,dh],[x+trim,y,sw+e*sw/mid,h,cap,0,mid+e,dh],[x+w-trim,y,trim,h,width-cap,0,cap,dh]]};
   }
   function svg(width,height,square,gold,theme='sandstone'){
     const p=plan(width,height,square,gold,theme);

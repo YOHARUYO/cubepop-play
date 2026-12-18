@@ -1,0 +1,94 @@
+body.mMap #gardenBook,#album #closeBook{display:grid;place-items:center;width:44px;height:44px;color:#243e61;background:#fff1ca;border:2px solid #243e61;box-shadow:0 3px 0 #243e61;border-radius:12px;padding:0;margin:0;font:24px 'CP Jua',sans-serif}
+body.mMap #gardenBook{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top))}
+#album{box-sizing:border-box;width:min(424px,calc(100% - 24px));max-height:92dvh;margin:auto;overflow:auto;background:#fff8e9;color:#243e61;border:2px solid #243e61;border-radius:24px;box-shadow:0 5px 0 #243e61;padding:16px;text-align:left;overscroll-behavior:contain}
+#album::backdrop{background:#172c46a6}
+#album header{display:flex;align-items:center;justify-content:space-between}
+#album h2{font:400 26px/30px 'CP Jua',sans-serif;margin:0}
+#album p{font:400 14px/20px 'CP Noto',sans-serif;margin:6px 0 16px}
+#postcards{display:grid;gap:10px}
+#postcards button,.postcardWin{position:relative;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;min-height:90px;text-align:left;isolation:isolate;overflow:hidden;color:#243e61;border:1px solid #b7ab95;border-radius:16px;box-shadow:0 2px 0 #b7ab95;margin:0;padding:12px;background:#fff9ea;font:400 17px/1.5 'CP Jua',sans-serif}
+#postcards button:disabled{opacity:.8;cursor:default}
+#postcards img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;mask-image:linear-gradient(to right,transparent,#0003 42%,#000)}
+#postcards button[data-earned=false] img{filter:grayscale(1);opacity:.62}
+#postcards strong,#postcards small{background:#fff8e9e8;padding:0 4px;max-width:73%;font-weight:400;word-break:keep-all}
+#postcards small{font-size:13px;color:#375775}
+#postcards span{position:absolute;right:8px;background:var(--j-sun);padding:4px 9px;border-radius:14px;font-size:14px}
+#postcards button:disabled span{background:#eee7d7}
+#overlay.stageClear .postcardWin{min-height:74px;background-size:cover;background-position:center;margin-top:8px;justify-content:end;align-items:center}
+.postcardWin span{font:400 14px 'CP Jua',sans-serif;background:#fff8e9ed;border-radius:12px;padding:3px 12px}
+/* Garden journey · shared menu, in-play and result accents */
+:root{--j-ink:#243e61;--j-sun:#ffd34f;--j-cream:#fff8e9;--j-leaf:#28735e}
+body.mHome #homeScr .hmSettings{width:calc(var(--hm-start-w) / 2 - 6px);left:calc(50% + var(--hm-start-w) / 4 + 3px);font-size:17px}
+body.mHome #homeScr .hmSettings.journeyMap{left:calc(50% - var(--hm-start-w) / 4 - 3px)}
+body.mHome #homeScr .hmStart{font-size:22px;color:var(--j-ink)}
+body.mHome #homeScr .homeSub{width:max-content;max-width:calc(100% - 32px);margin-inline:auto;padding:0 14px;border-radius:14px;background:#fff8e9ed;font:400 clamp(18px,5vw,22px)/28px 'CP Jua',sans-serif;color:var(--j-ink);-webkit-text-stroke:0;text-shadow:none}
+body.mHome #homeScr .homeTaglinePop{color:var(--j-leaf)}
+body.mPlay .stageHead #stageV{background:#fff8e9f2;border-radius:12px;padding:1px 10px;font:400 14px/18px 'CP Jua',sans-serif;letter-spacing:1px;color:var(--j-ink);box-shadow:0 2px 0 #47332833}
+body.mPlay .boardWrap{width:100%;display:flex;justify-content:center}
+body.mPlay #board{flex:none}
+body.mPlay .goalsCard.card{position:relative}
+body.mPlay .goalsCard.card::before{content:"";position:absolute;inset:-4px -8px -8px;display:block;pointer-events:none;background:#fff8e9c9;border:1px solid #c6a87d80;box-shadow:0 2px 0 #6d4c3426;border-radius:22px}
+body.mPlay .goalsCard.card>*{position:relative}
+body.mPlay .gameBrand{height:82px;flex-basis:82px}
+body.mPlay .stageHead h1{width:96px;height:56px}
+body.mPlay .gameBrand .topBack,body.mPlay .gameBrand #guideMove{top:8px}
+body.mPlay .gameBrand .topBack{left:0}
+body.mPlay .gameBrand .controls{top:8px;gap:4px;width:92px!important;max-width:92px}
+body.mPlay .goalsCard.card .movesBadge{align-self:center}
+body.mPlay .goalsCard.card .hudScoreLine{padding-top:4px}
+body.mPlay .goalsCard.card .scoreLabel{font-size:12px}
+body.mPlay .goalsCard.card .hudGoal{padding-inline:2px}
+body.mPlay #journeyStatus{padding:0 3px}
+body.mPlay #guideMove{display:grid;place-items:center;width:44px;height:44px;min-width:44px;padding:0;position:absolute;top:4px;left:44px;color:var(--j-ink);border-radius:50%;background:none;border:0;box-shadow:none;touch-action:manipulation}
+body.mPlay #guideMove::before,body.mPlay #guideMove::after{display:none}
+body.mPlay #guideMove:focus-visible{outline:2px solid var(--j-leaf)}
+body.mPlay #guideMove.cpButton{border-radius:12px;margin-left:4px;display:inline-flex}
+body.mPlay #guideMove .cpLabel svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Keep each completed target and its count visible beside the check. */
+body.mPlay :is(#goals,.gmCards) .hudCompletion .hudDim{background:#28735e16;border-radius:10px}
+body.mPlay :is(#goals,.gmCards) .hudCompletion .hudClearWord{display:none}
+body.mPlay :is(#goals,.gmCards) .hudCompletion .hudCompactCheck{display:grid;place-items:center;position:absolute;right:2px;top:20px;width:16px;height:16px;border-radius:50%;background:var(--j-leaf);color:var(--j-cream);font:700 12px/16px 'CP Noto',sans-serif}
+body.mPlay :is(#goals,.gmCards):not([data-stacked=true]) .hudGoal:has(.hudCompletion:not([hidden])) .hudValue{padding-inline-end:16px}
+body.mPlay :is(#goals,.gmCards)[data-stacked=true] .hudGoal:has(.hudCompletion:not([hidden])) .hudIcon{translate:-8px 0}
+body.mPlay :is(#goals,.gmCards)[data-stacked=true] .hudCompletion .hudCompactCheck{top:10px}
+@container(max-width:43px){
+ body.mPlay :is(#goals,.gmCards)[data-stacked=true] .hudGoal:has(.hudCompletion:not([hidden])) .hudIcon{scale:.7}
+ body.mPlay :is(#goals,.gmCards)[data-stacked=true] .hudCompletion .hudCompactCheck{top:12px;right:1px;width:13px;height:13px;font-size:10px;line-height:13px;text-align:center}
+}
+body.mPlay .goalsContent.hasPractice #goals,body.mPlay #guideMove[hidden],#journeyStatus[hidden],#practiceGoal[hidden]{display:none!important}
+#practiceGoal,#journeyStatus{font:400 15px/20px 'CP Jua',sans-serif;text-align:center;letter-spacing:.1px;color:var(--j-ink)}
+#practiceGoal{padding:6px 0}
+#journeyStatus{grid-column:1/-1;grid-row:3;margin:0 auto;min-height:20px;font-size:14px;color:#414f60;word-break:keep-all}
+#journeyStatus.hintActive{color:var(--j-leaf);font-size:15px}
+#tutorialOverlay #guideCount{color:#705339;font-size:14px}
+#tutorialOverlay .guideText{text-wrap:balance;overflow-wrap:anywhere}
+:is(#tutorialDirection,#gimmickHelp .gmFirstMove){padding-inline:10px;border-radius:12px;background:#ffedbc}
+:is(#tutorialDirection,#gimmickHelp .gmFirstMove) strong{font:400 17px/20px 'CP Jua',sans-serif;color:var(--j-ink)}
+:is(#tutorialDirection,#gimmickHelp .gmFirstMove) small{color:#664c28}
+#tutorialOverlay[data-hint=true] #guideCount{display:flex;flex-wrap:wrap;align-items:center;gap:0 5px;color:var(--j-leaf);font:400 16px/24px 'CP Jua',sans-serif}
+#tutorialOverlay[data-hint=true] #guideCount::before{content:'✦';color:#a66510}
+#guideCount .hintCost{flex:none;white-space:nowrap;padding:0 6px;border-radius:10px;background:#ffe7a4;color:#5d4216;font:700 12px/20px 'CP Noto',sans-serif}
+@media(max-width:340px){#tutorialOverlay[data-hint=true] #guideCount:has(.hintCost)::before{display:none}}
+#tutorialOverlay[data-hint=true] #guideTitle{color:var(--j-ink)}
+#lessonBanner{position:fixed;display:flex;align-items:center;justify-content:center;gap:5px;translate:-50% -50%;pointer-events:none;z-index:3;filter:drop-shadow(0 3px 2px #1c33514d)}
+#lessonBanner img{display:block;width:var(--art-width);height:auto}
+#lessonBanner i{font:24px/1 'CP Jua',sans-serif;color:#ffe66a;-webkit-text-stroke:3px #243e61;paint-order:stroke fill}
+#lessonBanner i:last-child{font-size:18px}
+#tutorialOverlay #lessonBanner[hidden]{display:none}
+@media(max-height:720px),(max-width:360px){
+ body.mPlay .gameBrand{height:66px;flex-basis:66px}
+ body.mPlay .stageHead h1{width:80px;height:44px}
+ body.mPlay .goalsCard.card{margin-top:4px!important;row-gap:4px!important}
+ body.mPlay .boardWrap{margin-top:4px!important}
+ #journeyStatus{font-size:13px}
+}
+@media(max-height:620px){
+ body.mPlay .goalsCard.card .scorePanel{height:66px!important}
+ body.mPlay .goalsCard.card .movesBadge{height:56px!important;min-height:56px!important}
+ body.mPlay .goalsCard.card :is(.goalsContent,#gimmickHud){padding-top:2px!important}
+}
+@media(max-height:520px){
+ body.mPlay .stageHead h1{display:none}
+ body.mPlay .gameBrand{height:48px;flex-basis:48px}
+ body.mPlay .gameBrand .stageHead{justify-content:center}
+}

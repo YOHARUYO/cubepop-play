@@ -94,12 +94,22 @@
       if(ticket===revision&&mode==='mPlay')paintPlay();
     }else if(mode==='mMap'){
       reset();paintMap();
-      await Promise.all([...new Set(['sandstone',...Array.from({length:50},(_,i)=>T.assigned(i+1))])].map(T.preload));
+      // Show the current garden as soon as its artwork is ready. The other four
+      // gardens should not hold up the passport stamps and scenery on a cold open.
+      const current=T.assigned(progress.unlocked);
+      const redraw=()=>{
+        if(ticket!==revision||mode!=='mMap')return;
+        document.querySelectorAll('.pnode').forEach(button=>{button.dataset.theme=T.forStage(Number(button.dataset.n));root.HomeMap.paintButton(button);});
+        root.HomeMap.refreshGarden?.();
+        paintMap();
+      };
+      await T.preload(current);
       if(ticket!==revision||mode!=='mMap')return;
-      document.querySelectorAll('.pnode').forEach(button=>{button.dataset.theme=T.forStage(Number(button.dataset.n));root.HomeMap.paintButton(button);});
-      root.HomeMap.refreshGarden?.();
-      // Refresh an already selected header once its images have decoded.
-      paintMap();
+      redraw();
+      const others=new Set(Array.from({length:50},(_,i)=>T.assigned(i+1)));
+      others.delete(current);
+      await Promise.all([...others].map(T.preload));
+      redraw();
     }else reset();
   }
   const originalMode=setMode;setMode=function(next){

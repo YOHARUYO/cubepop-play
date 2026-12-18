@@ -59,9 +59,6 @@ body.mPlay #overlay{position:relative;inset:auto;transform:none;width:332px;max-
 body.mPlay #ovTitle{font:400 28px/36px 'CP Jua',sans-serif;overflow-wrap:anywhere}
 body.mPlay #ovStars:empty{display:none}
 body.mPlay #ovSub{width:100%;color:#6F625D}
-body.mPlay .cpRemaining{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px;margin:12px 0 6px}
-body.mPlay .cpRemainingItem{display:flex;align-items:center;gap:7px;font-weight:700;color:#243E61;overflow-wrap:anywhere;max-width:100%}
-body.mPlay .cpRemainingItem .gchip{width:20px;height:20px;min-height:0;flex:none}
 body.mPlay .scoreBreakdown{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;margin:12px 0 8px;font:400 14px/21px 'CP Noto',sans-serif;text-align:left;color:#243e61}
 body.mPlay .scoreBreakdown dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 body.mPlay .efficiencyResult{margin:0;font:400 14px/21px 'CP Noto',sans-serif;color:#367a62}

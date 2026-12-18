@@ -21,26 +21,26 @@
   let previousFocus=null,inertState=[],active=false,pending=0;
   const buttonSizes=new WeakMap();
   function paintButtons(){
-    for(const button of document.querySelectorAll('.app .controls button,.app .topBack,#skipBtn,.tutorialActions button:not(#exitLesson),#ovBtns button,#restartConfirm button')){
+    for(const button of document.querySelectorAll('.app .controls button,.app .topBack,#guideMove,#skipBtn,.tutorialActions button:not(#exitLesson),#ovBtns button,#restartConfirm button')){
       if(!button.offsetWidth||!button.offsetHeight)continue;
       // Establish the 44px layout before measuring. The legacy result button
       // has a 144px flex basis, which otherwise fails this guard on 320px screens.
       button.classList.add('cpButton');
       // During viewport/style transitions an unlaid-out horizontal button may
       // briefly be narrower than its unscaled image caps. Retry on the next fit.
-      if(!button.classList.contains('topBack')&&!button.closest('.controls')&&button.offsetWidth<700*(button.offsetHeight+7)/452+16)continue;
+      if(button.offsetWidth<32)continue;
       if(!button.querySelector('.cpLabel')){
         const label=document.createElement('span');label.className='cpLabel';
         while(button.firstChild)label.append(button.firstChild);button.append(label);
       }
-      const w=button.offsetWidth,h=button.offsetHeight,square=button.classList.contains('topBack')||!!button.closest('.controls'),gold=button.classList.contains('primary');
+      const w=button.offsetWidth,h=button.offsetHeight,square=button.id==='guideMove'||button.classList.contains('topBack')||!!button.closest('.controls'),gold=button.classList.contains('primary')||(button.id==='guideMove'&&button.getAttribute('aria-pressed')==='true');
       const key=[w,h,square,gold,root.devicePixelRatio].join(':');
       if(buttonSizes.get(button)===key)continue;
       buttonSizes.set(button,key);button.querySelector('.cpSurface')?.remove();
       button.insertAdjacentHTML('afterbegin',root.HomeMapSurfaces.svg(w,h,square,gold).replace('hmSurface','cpSurface'));
       root.HomeMapSurfaces.raster(w,h,square,gold)?.then(src=>{
         if(buttonSizes.get(button)!==key||!button.isConnected)return;
-        const img=new Image();img.src=src;img.alt='';img.className='cpSurface';img.width=w;img.height=h+7;
+        const img=new Image();img.src=src;img.alt='';img.className='cpSurface';img.dataset.asset=root.HomeMapSurfaces.plan(w,h,square,gold).id;img.width=w;img.height=h+7;
         button.querySelector('.cpSurface')?.replaceWith(img);
       }).catch(()=>{}); // The original-PNG SVG remains a valid fallback.
     }
@@ -71,7 +71,7 @@
   }
   function positionResult(){
     if(layer.hidden)return;
-    if(overlay.classList.contains("stageClear")){overlay.style.top="0px";return;}
+    if(overlay.classList.contains("stageClear")||overlay.dataset.kind==='fail'){overlay.style.top="0px";return;}
     const board=$('board').getBoundingClientRect(),height=overlay.offsetHeight;
     const y=Math.max(16,Math.min(root.innerHeight-height-16,board.y+board.height/2-height/2));
     overlay.style.top=(y-(root.innerHeight-height)/2)+'px';
@@ -92,7 +92,9 @@
       const available=height-reserved-parseFloat(padding.paddingTop)-parseFloat(padding.paddingBottom)-1;
       // Only the complete board box scales. If the viewport is exceptionally
       // short, readable text and a 160px board take precedence over hiding content.
-      const fitted=Math.min(width,Math.max(160,Math.floor(available)));
+      // Reclaim empty frame margins on narrow screens, keeping the full
+      // playable interior and the tutorial targets within the viewport.
+      const fitted=Math.min(wide?width:Math.min(704,Math.floor(width*1.16)),Math.max(160,Math.floor(available)));
       app.style.maxWidth=Math.max(fitted,wide?460:width)+'px';$('board').style.zoom=fitted/704;
     }
     paintButtons();positionResult();root.TutorialUI?.refresh();root.GimmickPlay?.positionHelp();return true;
@@ -120,21 +122,6 @@
       const action=button.getAttribute('onclick')||'',name=action.includes('restartStage')?'retry':action.includes('exitToMap')?'back':null;
       if(name&&!button.querySelector('img'))button.insertAdjacentHTML('afterbegin','<img src="assets/pastel-garden/icons/'+name+'.svg" alt=""> ');
     }
-    if(kind==='fail'){
-      $('ovTitle').textContent='횟수 소진!';$('ovTitle').style.color='#A8424F';
-      $('ovSub').textContent='목표까지 조금 남았어요';
-      const list=document.createElement('div');list.className='cpRemaining';list.setAttribute('aria-label','남은 수집 목표');
-      for(const goal of remaining||[]){
-        const item=document.createElement('div');item.className='cpRemainingItem';
-        const chip=document.createElement('span');chip.className='gchip';
-        const dot=document.createElement('span');dot.className='dot';dot.dataset.shape=goal.shape;dot.style.background=goal.hex;dot.setAttribute('aria-hidden','true');chip.append(dot);
-        const text=document.createElement('span');text.textContent=goal.remaining+'개 남음';
-        const name=['빨간 원','노란 삼각형','초록 사각형','하늘색 별','보라 마름모','주황 하트'][goal.shape]||'큐브';
-        item.setAttribute('aria-label',name+' '+goal.remaining+'개 남음');
-        item.append(chip,text);list.append(item);
-      }
-      $('ovSub').append(list);
-    }
     syncResult();
   }
   layer.addEventListener('keydown',event=>{
@@ -143,7 +130,7 @@
     if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
     else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
   });
-  document.addEventListener('focusin',event=>{if(active&&!layer.contains(event.target))(overlay.querySelector('button')||overlay).focus({preventScroll:true});});
+  document.addEventListener('focusin',event=>{if(active&&!layer.contains(event.target)&&!event.target.closest?.("dialog[open]"))(overlay.querySelector('button')||overlay).focus({preventScroll:true});});
   new MutationObserver(syncResult).observe(overlay,{attributes:true,attributeFilter:['class']});
   new MutationObserver(()=>{syncResult();schedule();}).observe(document.body,{attributes:true,attributeFilter:['class']});
   new MutationObserver(schedule).observe($('goals'),{childList:true,subtree:true,characterData:true});

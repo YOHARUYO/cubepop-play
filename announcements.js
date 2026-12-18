@@ -1,7 +1,18 @@
 /* Presentation-only scheduler. No scoring, target selection, or gameplay waits. */
 (function(root){
   const durations={stage:[160,740,200],bonus:[110,560,180],fusion:[100,240,160],popped:[110,300,190],combo:[130,440,230],notice:[110,300,190]};
-  function create({show,hide,blocked=()=>false,now=()=>Date.now(),later=setTimeout,cancel=clearTimeout}){
+  // Snapshot at emit time: a queued announcement can outlive its actual cubes.
+  function clearPosition(ids,entities){
+    const hits=new Set(ids);
+    let top=false,bottom=false;
+    for(const e of entities)if(hits.has(e.id)){
+      if(e.r<=1)top=true;
+      if(e.r>=4)bottom=true;
+    }
+    if(top&&bottom)return .91;
+    return bottom?.16:.8;
+  }
+  function create({show,hide,blocked=()=>false,now=()=>Date.now(),later=(fn,ms)=>setTimeout(fn,ms),cancel=clearTimeout}){
     let session=0,current=null,pending=null,timer=null,started=0;const seen=new Set();
     const priority=e=>['stage','bonus'].includes(e.kind)?3:e.kind==='fusion'?2:1;
     function stop(){if(timer!==null)cancel(timer);timer=null;current=null;hide();}
@@ -35,8 +46,8 @@
     }
     return {emit,clear,dismiss,token:()=>session,state:()=>({session,current,pending})};
   }
-  root.CubePopAnnouncementModel={create,durations};
-  if(typeof module==='object')module.exports={create,durations};
+  root.CubePopAnnouncementModel={create,durations,clearPosition};
+  if(typeof module==='object')module.exports={create,durations,clearPosition};
   if(!root.document||root.__SIM)return;
   const board=document.getElementById('board'),preview=document.getElementById('rollPreview');
   const layer=document.createElement('div');layer.className='gameAnnouncement';layer.hidden=true;
@@ -44,7 +55,7 @@
   board.append(layer);const art=layer.querySelector('.announcementArt'),motion=layer.querySelector('.announcementMotion'),accessible=layer.querySelector('.announcementAccessible');
   const images=new Map(),labels={'lets-roll':'LET’S ROLL!',fusion:'FUSION!',popped:'POPPED!',combo:'COMBO','bonus-time':'BONUS TIME!'};
   let animation=null,loaded=false,waiting=null,last=null;
-  const blocked=()=>!document.body.classList.contains('mPlay')||!!lessonState||document.getElementById('overlay').classList.contains('show')||!preview.hidden;
+  const blocked=()=>!document.body.classList.contains('mPlay')||!!lessonState||!!root.Journey?.guide?.()||document.getElementById('overlay').classList.contains('show')||!preview.hidden;
   function hide(){animation?.cancel();animation=null;layer.hidden=true;accessible.textContent='';last=null;}
   function img(id,width){
     const el=images.get(id);if(el){el.style.width=width+'px';return el;}
@@ -68,8 +79,10 @@
     if([...art.children].some(e=>e.scrollWidth>width+1))art.classList.add('wrap');
     // The frame uses a fixed 704px canvas scaled by fitBoard. Text sizes above
     // are screen CSS pixels, so cancel that parent scale for this layer only.
-    layer.style.setProperty('--announcement-scale',Math.min(scale,limit/Math.max(art.scrollWidth,width))*board.offsetWidth/b.width);
-    let y=last.kind==='bonus'?.24:.5,short=false;
+    let artScale=Math.min(scale,limit/Math.max(art.scrollWidth,width));
+    if(last.clearY)artScale=Math.min(artScale*.84,b.height*(last.clearY===.91?.145:.216)/Math.max(1,art.offsetHeight));
+    layer.style.setProperty('--announcement-scale',artScale*board.offsetWidth/b.width);
+    let y=last.clearY??(last.kind==='bonus'?.24:.5),short=false;
     if(last.kind==='fusion'){
       const core=last.core;const h=art.offsetHeight*scale+24;
       const overlap=f=>core?Math.max(0,Math.min(b.top+b.height*f+h/2,core.bottom)-Math.max(b.top+b.height*f-h/2,core.top))*Math.max(0,Math.min(b.left+b.width/2+width*scale/2,core.right)-Math.max(b.left+b.width/2-width*scale/2,core.left)):0;
@@ -83,6 +96,7 @@
     if(e.kind==='fusion'){art.append(row(img('fusion',194)));accessible.textContent='폭탄 결합';}
     if(e.kind==='popped'){art.append(row(number(e.count),img('popped',130)));accessible.textContent=e.count+'개 소멸';}
     if(e.kind==='combo'){
+      art.style.setProperty('--combo-accent',root.CubePopEffectsPlan.accent(e.mult));
       const secondary=row(number(e.count),img('popped',106));secondary.classList.add('secondary');
       art.append(row(img('combo',145),number('×'+e.mult+'!')),secondary);accessible.textContent='콤보 '+e.mult+'배, '+e.count+'개 소멸';
     }
@@ -111,7 +125,15 @@
   root.CubePopAnnouncements={ready,token:controller.token,
     clear(){waiting=null;return controller.clear();},
     dismiss(){waiting=null;controller.dismiss();},
-    emit(event){const e={...event,token:event.token??controller.token()};if(!loaded){waiting={event:e,at:Date.now()};return;}controller.emit(e);},
+    emit(event){
+      const e={...event,token:event.token??controller.token()};
+      if(e.kind==='combo'||e.kind==='popped'){
+        if(root.BonusFinale?.active())return;
+        e.clearY=clearPosition([...(e.ids||[]),...(e.contactIds||[])],root.CubePopVisualBridge?.entities?.()||[]);
+      }
+      if(!loaded){waiting={event:e,at:Date.now()};return;}
+      controller.emit(e);
+    },
     state:controller.state};
   board.addEventListener('pointerdown',()=>{if(controller.state().current?.kind==='stage')root.CubePopAnnouncements.dismiss();},{capture:true,passive:true});
   new MutationObserver(()=>{if(!preview.hidden)root.CubePopAnnouncements.dismiss();}).observe(preview,{attributes:true,attributeFilter:['hidden']});

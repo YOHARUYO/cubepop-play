@@ -5,15 +5,15 @@
  const R=root.CubePopGimmicks,D=root.CubePopStages;
  const names={ice:'얼음층',vine:'덩굴',door:'문',star:'별자리'},marks={ice:'❄',vine:'♧',door:'▣',star:'☆'};
  const teaching={
-  ice:['고정된 얼음','얼음이 남은 큐브는 돌리거나 떨어뜨릴 수 없어요. 주변의 일반 큐브를 돌려보세요. 해제 방식은 현재 비교 검토 중입니다.'],
+  ice:['고정된 얼음','얼음을 포함해 같은 윗면 3개를 이어요. 얼음은 한 겹 녹고, 일반 큐브만 수집돼요. 폭탄도 얼음을 깨요.'],
   rock:['암벽 아래에도 입구가 있어요','암벽은 돌리거나 지울 수 없어요. 아래 구역은 자체 입구에서 채워져요. 줄 폭탄은 암벽 너머까지 닿아요.'],
-  thick:['두 겹 얼음','두 줄 테두리는 두 겹이에요. 얼음이 남아 있는 큐브는 제자리에 고정돼요. 해제 방식은 현재 비교 검토 중입니다.'],
+  thick:['두 겹 얼음','두 줄 테두리는 두 겹이에요. 한 수에 한 칸당 한 겹만 녹아요. 같은 칸을 두 번 공략해 보세요.'],
   vine:['덩굴을 풀어요','묶인 큐브는 돌릴 수 없어요. 바로 위·아래·왼쪽·오른쪽 큐브를 지우거나 폭탄을 맞히면 풀려요.'],
   key:['열쇠와 문','열쇠가 달린 큐브를 없애면 같은 색·문양의 문이 열려요. 열쇠는 큐브와 함께 이동해요.'],
   star:['별자리를 밝혀요','별 테두리 위의 큐브를 지워 별을 밝혀요. 그냥 돌리거나 새 큐브가 내려오는 것만으로는 켜지지 않아요.'],
   rotor:['정원이 함께 돌아요','표시된 행동 수마다 회전판의 큐브가 동시에 돌아요. 작은 도형은 다음 윗면이에요. 폭탄은 돌지 않고, 자동 회전은 횟수를 쓰지 않아요.']
  };
- let state=null,shown=null,epoch=0,base=0,entities=new Map(),history=[],openedHelp=false;
+ let layout=null,state=null,shown=null,challenge=null,epoch=0,base=0,entities=new Map(),history=[],openedHelp=false;
  let hud=null,layer=null,help=null,feedbackTimer=0,helpTargets=[],dim=null,hand=null,handLink=null,helpAction=null,observing=false;
  const active=()=>!!state&&stageNo>=20;
  const vineAsset='assets/gimmicks/vine-cover-v8.png',vineIcon='assets/gimmicks/goal-vine-v8.png';
@@ -45,7 +45,7 @@
   if(!Number.isInteger(saved[n])||saved[n]<=0||saved[n]>0xffffffff){const data=new Uint32Array(1);if(root.crypto?.getRandomValues)root.crypto.getRandomValues(data);else data[0]=Math.floor(Math.random()*0xffffffff);saved[n]=data[0]||1;try{localStorage.setItem(storageKey,JSON.stringify(saved));}catch(_){} }
   return saved[n];
  }
- function config(n){const d=D.get(n+1);return {dist:[1,1,1,1,1,1],goals:d.colors,moves:d.moves,par:d.par};}
+ function config(n){const d=D.forPlay(n+1);return {dist:[1,1,1,1,1,1],goals:d.colors,moves:d.moves,par:d.par};}
  function ensure(){if(hud)return;
   hud=document.createElement('div');hud.id='gimmickHud';hud.setAttribute('aria-label','정원 목표');document.querySelector('.goalsCard').append(hud);
   layer=document.createElement('div');layer.id='gimmickTerrain';boardInner.append(layer);
@@ -55,19 +55,21 @@
   hand=document.createElement('img');hand.id='gimmickHelpHand';hand.src=$('tutorialHand').getAttribute('src');hand.alt='';hand.hidden=true;document.body.append(hand);
   handLink=document.createElementNS('http://www.w3.org/2000/svg','svg');handLink.id='gimmickHandLink';handLink.setAttribute('aria-hidden','true');handLink.innerHTML='<path/>';handLink.setAttribute('hidden','');document.body.append(handLink);
   root.TutorialUI.handReady.then(positionHelp);
-  const rulesButton=document.createElement('button');rulesButton.id='gardenRulesSetting';rulesButton.className='tutorialReplay';rulesButton.textContent='정원 규칙 보기';rulesButton.onclick=()=>{closeSettings();openHelp();};$('setModal').querySelector('.modalInner').append(rulesButton);
-  const ratingHint=document.createElement('p');ratingHint.id='gardenRatingHint';ratingHint.className='tutorialReplayHint';$('setModal').querySelector('.modalInner').append(ratingHint);
+  const rulesButton=document.createElement('button');rulesButton.id='gardenRulesSetting';rulesButton.className='tutorialReplay';rulesButton.textContent='정원 규칙 보기';rulesButton.onclick=()=>{closeSettings();openHelp();};$('setModal').querySelector('.uiHead').after(rulesButton);
+  const ratingHint=document.createElement('p');ratingHint.id='gardenRatingHint';ratingHint.className='tutorialReplayHint';rulesButton.after(ratingHint);
   if(!root.__SIM&&root.ResizeObserver){new root.ResizeObserver(positionHelp).observe(help);document.fonts?.ready.then(positionHelp);}
  }
  function closeHelp(){openedHelp=false;observing=false;helpTargets=[];helpAction=null;if(help)help.hidden=true;if(dim)dim.style.display='none';if(hand)hand.hidden=true;if(handLink)handLink.setAttribute('hidden','');document.querySelectorAll('.gimmickFocus').forEach(e=>e.classList.remove('gimmickFocus'));}
  function positionHelp(){if(root.__SIM)return;if(observing){positionObservation();return;}if(!openedHelp)return;const boxes=helpTargets.filter(e=>e?.isConnected).map(e=>e.getBoundingClientRect());if(!boxes.length)return;
   const top=Math.min(...boxes.map(r=>r.top)),bottom=Math.max(...boxes.map(r=>r.bottom)),height=Math.ceil(help.getBoundingClientRect().height),vh=root.innerHeight;
-  const above=top-height-14,below=bottom+14;
+  // Leave the whole crown visible when there is room for the vine lesson above it.
+  const edge=$('board').getBoundingClientRect().top-height-10;
+  const above=state.stage===31&&edge>=8?Math.min(edge,top-height-14):top-height-14,below=bottom+14;
   help.style.top=Math.max(8,Math.min(vh-height-8,above>=8?above:below+height<=vh-8?below:8))+'px';help.style.bottom='auto';
   help.dataset.tail=above>=8?'bottom':below+height<=vh-8?'top':'none';
   const focus=helpAction?.el.getBoundingClientRect()||boxes[0],hb=help.getBoundingClientRect();help.style.setProperty('--tail-x',Math.max(22,Math.min(hb.width-22,focus.left+focus.width/2-hb.left))+'px');
   const board=$('board').getBoundingClientRect(),scale=board.width/1536,paths=[];
-  for(const el of helpTargets){const entity=Array.from(entities.values()).find(e=>e.el===el);if(entity?.vined)continue;const hull=entity&&root.CubePopVisual?.outline?.(entity);if(hull?.length)paths.push('M'+hull.map(p=>(board.x+p.x*scale)+','+(board.y+p.y*scale)).join('L')+'Z');
+  for(const el of helpTargets){const entity=Array.from(entities.values()).find(e=>e.el===el);const hull=entity&&root.CubePopVisual?.outline?.(entity);if(hull?.length)paths.push('M'+hull.map(p=>(board.x+p.x*scale)+','+(board.y+p.y*scale)).join('L')+'Z');
    else {const r=el.getBoundingClientRect(),b=Math.min(r.width,r.height)*.085;paths.push('M'+[ [r.left+b,r.top],[r.right-b,r.top],[r.right,r.top+b],[r.right,r.bottom-b],[r.right-b,r.bottom],[r.left+b,r.bottom],[r.left,r.bottom-b],[r.left,r.top+b]].map(p=>p.join(',')).join('L')+'Z');}}
   dim.setAttribute('viewBox','0 0 '+root.innerWidth+' '+vh);dim.innerHTML='<defs><mask id="gmHelpMask"><rect width="100%" height="100%" fill="white"/>'+paths.map(d=>'<path d="'+d+'" fill="black"/>').join('')+'</mask></defs><rect width="100%" height="100%" fill="#24354A" fill-opacity=".58" mask="url(#gmHelpMask)"/>';dim.style.display='block';
   hand.hidden=true;handLink.setAttribute('hidden','');
@@ -82,12 +84,19 @@
  }
  function positionObservation(){help.dataset.tail='none';const b=$('board').getBoundingClientRect(),h=help.getBoundingClientRect().height,vh=root.innerHeight;help.style.top=Math.max(8,b.top-h-12>=8?b.top-h-12:Math.min(vh-h-8,b.bottom+12))+'px';help.style.bottom='auto';dim.setAttribute('viewBox','0 0 '+root.innerWidth+' '+vh);dim.innerHTML='<defs><mask id="gmHelpMask"><rect width="100%" height="100%" fill="white"/><rect x="'+b.x+'" y="'+b.y+'" width="'+b.width+'" height="'+b.height+'" fill="black"/></mask></defs><rect width="100%" height="100%" fill="#24354A" fill-opacity=".58" mask="url(#gmHelpMask)"/>';dim.style.display='block';}
  function observation(type){if(!observing)return;hand.hidden=true;handLink.setAttribute('hidden','');help.hidden=false;help.innerHTML='<p></p>';help.querySelector('p').textContent=({roll:'큐브가 제자리에서 돌아가요.',auto:'회전판이 함께 돌아가요.',clear:'보호층과 매치가 어떻게 바뀌는지 살펴보세요.',fall:'빈 구간에 큐브가 채워져요.'}[type])||'변화를 살펴보세요.';positionHelp();}
- function openHelp(){if(!active())return;ensure();openedHelp=true;const d=D.get(stageNo+1),kind=d.onboarding||({alps:'ice',royal:state.locks.length?'key':'vine',astral:state.period?'rotor':'star'}[d.region]),[title,body]=teaching[kind];
+ function openHelp(){if(!active())return;ensure();openedHelp=true;const d=layout,kind=d.onboarding||({alps:'ice',royal:state.locks.length?'key':'vine',astral:state.period?'rotor':'star'}[d.region]),[title,body]=(layout!==D.get(state.stage)&&!state.action&&({
+   29:['세로 폭탄으로 마무리','오른쪽 아래의 두 겹 얼음을 먼저 한 겹 녹여요. 그 위의 동그라미 네 개를 세로로 이으면 폭탄이 터져요.'],
+   30:['십자로 얼음 깨기','삼각형 두 줄을 교차하면 주변 폭탄이 생겨요. 양옆과 대각선의 얼음도 함께 깰 수 있어요.'],
+   31:['덩굴을 풀어요','덩굴 옆을 지우면 풀려요. 가운데를 풀고 맨 윗줄에서 양쪽을 노려요.']
+  })[state.stage])||teaching[kind];
   hideRollPreview();help.innerHTML='<small>기믹 안내</small><button type="button" class="gmHelpExit" aria-label="기믹 안내 종료"><img src="assets/interaction/tutorial-close.svg" alt=""><span>종료</span></button><h2></h2><p></p>';help.querySelector('h2').textContent=title;help.querySelector('p').textContent=body;help.querySelector('button').onclick=closeHelp;help.hidden=false;
   const helpIcon=kind==='rock'?'<img class="gmVineIcon" src="'+root.GimmickArt.base+'objects/rock.png" alt="">':kind==='rotor'?'<img class="gmVineIcon" src="'+root.GimmickArt.base+'rotor/'+d.intro.direction+'-idle.svg" alt="">':goalMark(kind==='thick'?'ice':kind);
   help.querySelector('h2').insertAdjacentHTML('afterbegin',helpIcon+' ');
-  const targets=kind==='rock'?d.rocks:kind==='vine'?[d.vines[0],...d.intro.match]:kind==='key'?state.locks.filter(g=>!g.open).map(g=>{const e=state.cells.find(e=>e?.id===g.carrierCubeId);return e?R.rc(e.k):g.key;}):kind==='rotor'?d.rotors.map(p=>[p.r,p.c]):d.intro.match;
-  helpTargets=[];for(const [r,c] of targets){const el=grid[r]?.[c]?.el||layer.querySelector('[data-cell="'+R.key(r,c)+'"]');el?.classList.add('gimmickFocus');if(el)helpTargets.push(el);}
+  const vines=state.vines.map(R.rc);
+  const border=vines.filter(([y,x])=>d.intro.match.some(([r,c])=>Math.abs(r-y)+Math.abs(c-x)===1));
+  const vineFocus=state.action?vines:[...border,...d.intro.match];
+  const targets=kind==='rock'?d.rocks:kind==='vine'?vineFocus:kind==='key'?state.locks.filter(g=>!g.open).map(g=>{const e=state.cells.find(e=>e?.id===g.carrierCubeId);return e?R.rc(e.k):g.key;}):kind==='rotor'?d.rotors.map(p=>[p.r,p.c]):d.intro.match;
+  helpTargets=[];for(const [r,c] of targets){const vine=state.vines.includes(R.key(r,c))&&vineLayer.querySelector('[data-cell="'+R.key(r,c)+'"]');const el=vine||grid[r]?.[c]?.el||layer.querySelector('[data-cell="'+R.key(r,c)+'"]');el?.classList.add('gimmickFocus');if(el)helpTargets.push(el);}
   helpAction=state.action===0?grid[d.intro.target[0]]?.[d.intro.target[1]]:null;
   if(helpAction&&canUse(helpAction)){
    if(!helpTargets.includes(helpAction.el))helpTargets.push(helpAction.el);
@@ -97,11 +106,11 @@
    cue.querySelector('strong').textContent={E:'오른쪽으로 굴리기',W:'왼쪽으로 굴리기',N:'위로 굴리기',S:'아래로 굴리기'}[d.intro.direction];
    cue.querySelector('img').style.transform='rotate('+angle+'deg)';help.querySelector('p').after(cue);
   }
-  positionHelp();
+  if(!helpTargets.length)positionObservation();else positionHelp();
  }
  function feedback(text){ensure();let out=$('gimmickFeedback');if(!out){out=document.createElement('div');out.id='gimmickFeedback';out.setAttribute('role','status');document.querySelector('.app').append(out);}out.textContent=text;out.hidden=false;clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>{out.hidden=true;},1400);}
  function canUse(cube){const s=shown||state,k=R.key(cube.r,cube.c);return !active()||(R.playable(s,k)&&!s.cells[k]?.ice);}
- function reject(cube){const s=shown||state,k=R.key(cube.r,cube.c);if(s?.vines.includes(k)){const art=vineLayer?.querySelector('[data-cell="'+k+'"]');if(art){art.classList.remove('rejected');art.getBoundingClientRect();art.classList.add('rejected');root.CubePopVisual?.wake(180);}}feedback(s?.cells[k]?.ice?'얼음 큐브는 고정돼 있어요. 주변의 일반 큐브를 돌려보세요.':s?.vines.includes(k)?'덩굴 옆 큐브를 지우거나 폭탄으로 풀어주세요.':'이 칸은 회전할 수 없어요.');}
+ function reject(cube){const s=shown||state,k=R.key(cube.r,cube.c);if(s?.vines.includes(k)){const art=vineLayer?.querySelector('[data-cell="'+k+'"]');if(art){art.classList.remove('rejected');art.getBoundingClientRect();art.classList.add('rejected');root.CubePopVisual?.wake(180);}}feedback(s?.cells[k]?.ice?'고정된 얼음을 줄에 포함하거나 폭탄으로 맞혀요.':s?.vines.includes(k)?'덩굴 옆 큐브를 지우거나 폭탄으로 풀어주세요.':'이 칸은 회전할 수 없어요.');}
  function sync(s){shown=R.copy(s);root.GimmickFeedback?.observeState?.(s);const keep=new Set(s.cells.filter(Boolean).map(e=>e.id));
   for(const [id,e] of entities)if(!keep.has(id)){e.el.remove();entities.delete(id);}
   grid=Array.from({length:6},()=>Array(6).fill(null));
@@ -113,7 +122,7 @@
    let decoration=e.el.querySelector('.gimmickSkin');if(!decoration){decoration=document.createElement('div');decoration.className='gimmickSkin';decoration.setAttribute('aria-hidden','true');e.el.append(decoration);}
    decoration.textContent='';
    e.el.querySelectorAll('.gmCarriedKey').forEach(el=>el.remove());
-   e.el.setAttribute('aria-label',e.vined?'덩굴로 봉인된 큐브':(item.ice?item.ice+'겹 얼음 ':'')+(item.bomb?'폭탄':colSym(R.color(item))+' 큐브'));
+   e.el.setAttribute('aria-label',e.vined?'덩굴로 봉인된 큐브':s.finish?.id===item.id?(item.bomb==='H'?'가로':'세로')+' 마무리 폭탄':(item.ice?item.ice+'겹 얼음 ':'')+(item.bomb?'폭탄':colSym(R.color(item))+' 큐브'));
   }
   goals=s.goals.map(g=>({...g}));movesLeft=s.moves;score=stageStartScore+s.score;maxCombo=s.maxCombo;
   terrain(s);updateHUD();
@@ -157,7 +166,19 @@
  }
 
  function fxCells(items){return items.map(item=>{const entity=entities.get(item.id);return entity?effectCell(entity):null;}).filter(Boolean);}
- function bursts(items){return (items||[]).map(b=>({id:base+b.id,type:b.type,r:R.rc(b.k)[0],c:R.rc(b.k)[1],hex:colHex(b.ci??0),targets:b.targets.map(id=>base+id)}));}
+ function bursts(event){
+  if(!event.bursts?.length)return [];
+  // Cracked ice and released vines can be the last hit of a beam even though
+  // the underlying cube survives. Keep those contacts out of the pop list.
+  const keys=new Set([...event.damages.map(d=>d.k),...(event.released||[])]);
+  const contacts=[...keys].map(k=>{
+   const [r,c]=R.rc(k);return {id:grid[r][c]?.id,r,c};
+  });
+  return event.bursts.map(b=>{
+   const targets=b.targets.map(id=>base+id),[r,c]=R.rc(b.k);
+   return {id:base+b.id,type:b.type,r,c,hex:colHex(b.ci??0),targets,contacts:contacts.filter(x=>targets.includes(x.id))};
+  });
+ }
  // Consume only the engine's fusion event: visual movement never relocates cells.
  // Match the legacy 120ms attraction + 150ms collapse in the shared cube renderer.
  async function fuse(event,run){
@@ -183,11 +204,11 @@
    root.GimmickFeedback?.event(shown,event);
    const reveal=revealVines(event,run);
    const token=root.CubePopAnnouncements?.token(),cells=fxCells(event.consumed);
-   const fx=root.CubePopEffects?.enabled?root.CubePopEffects.play({id:'garden:'+base+':'+event.id,cells,bursts:bursts(event.bursts),level:event.mult}):null;
+   const rays=bursts(event),fx=playClearEffects('garden:'+base+':'+event.id,cells,rays,event.mult);
    if(!fx)for(const cell of cells){cell.entity.el.style.opacity=0;cell.entity.el.style.transform+= ' scale(.12)';}
    for(const damage of event.damages){const e=entities.get(damage.id);if(e){e.ice=damage.layers;e.el.dataset.ice=damage.layers;e.el.classList.toggle('gimmickIce',!!damage.layers);e.el.querySelector('.gimmickSkin').textContent='';root.CubePopVisual?.paint(e);e.el.classList.add('iceCrack');}}
    root.GimmickArt.draw(event.state);root.GimmickArt.iceDamage(event.damages);shown=event.state;goals=shown.goals.map(g=>({...g}));score=stageStartScore+shown.score;updateHUD();
-   if(event.mult>1||cells.length>=6)showFloat({kind:event.mult>1?'combo':'popped',mult:event.mult,count:cells.length,ids:cells.map(e=>e.id),token,id:'garden:'+base+':'+event.id});
+   if(event.mult>1||cells.length>=6)showFloat({kind:event.mult>1?'combo':'popped',mult:event.mult,count:cells.length,ids:cells.map(e=>e.id),contactIds:rays.flatMap(b=>b.contacts.map(x=>x.id)),token,id:'garden:'+base+':'+event.id});
    await Promise.all([sleep(fx?fx.coreMs:220),reveal]);if(run!==epoch)return;root.CubePopEffects?.release?.(fx);
    for(const e of event.consumed){entities.get(e.id)?.el.remove();entities.delete(e.id);}
    for(const e of entities.values())e.el.classList.remove('iceCrack');
@@ -201,12 +222,12 @@
     const clip=document.createElement('div');clip.className='gmFallClip';clip.style.clipPath=`inset(${e.entryRow*STEP}px 0 0 0)`;boardInner.append(clip);clip.append(e.el);clips.push(clip);
     e.el.style.transition='none';e.el.style.transform=`translate(${c*STEP}px,${fromR*STEP}px)`;e.el.getBoundingClientRect();e.el.style.transition='';place(e);falling.push(e);
    }
-   root.CubePopVisual?.wake(duration+80);await sleep(duration?duration+40:0);if(run!==epoch){clips.forEach(e=>e.remove());return;}for(const e of falling){e.el.classList.remove('falling');e.el.style.removeProperty('--fall-duration');delete e.entryRow;boardInner.append(e.el);}clips.forEach(e=>e.remove());
+   root.CubePopVisual?.wake(duration+80);await sleep(duration?duration+40:0);if(run!==epoch){clips.forEach(e=>e.remove());return;}for(const e of falling){e.el.classList.remove('falling');e.el.style.removeProperty('--fall-duration');delete e.entryRow;boardInner.append(e.el);}clips.forEach(e=>e.remove());root.CubePopVisual?.settle?.(falling);
   }else if(event.type==='bonus-spawn'&&root.BonusFinale?.active()){
    if(bonusConverted)continue;bonusConverted=true;
    const targets=events.filter(e=>e.type==='bonus-spawn').map(e=>({k:e.fresh[0].k,event:e}));
    await root.BonusFinale.convert(targets,item=>{if(run===epoch)sync(item.event.state);});
-  }else if(event.type==='spawn'||event.type==='convert'||event.type==='bonus-spawn'){
+  }else if(event.type==='spawn'||event.type==='convert'||event.type==='finish-bomb'||event.type==='bonus-spawn'){
    sync(event.state);const fresh=(event.fresh||[]).map(e=>entities.get(e.id)).filter(Boolean);spawnEffects(fresh);
    if(event.type==='bonus-spawn')await sleep(48);
    if(event.type==='convert')await sleep(900);
@@ -219,16 +240,31 @@
   root.StageClear?.reset();resultRecorded=false;
   ensure();epoch++;root.BonusFinale?.cancel();base+=100000;root.CubePopAnnouncements?.clear();root.CubePopEffects?.clear();root.PastelGarden.reset();cancelBoardPointers();closeHelp();unarmWild();
   boardInner.querySelectorAll('.cube,.gmFallClip').forEach(e=>e.remove());vineLayer.innerHTML='';entities=new Map();history=[];stageNo=n;
-  root.GimmickArt.clear();state=R.create(D.get(n+1),forcedSeed??seed(n),comparisonOptions);shown=state;root.GimmickFeedback?.prepare(state);stageColors=[0,1,2,3,4,5];faceColorIdx=[0,1,2,3,4,5];
-  cfgMoves=state.moves;cfgPar=D.get(n+1).par;if(!keepScore)score=0;stageStartScore=score;busy=false;over=false;skipReq=false;lastRolled=null;
-  $('gardenRatingHint').textContent='이번 단계는 '+state.rating.efficientActions+'회 이내에 목표를 완료하면 확정 보너스로 3별을 받을 수 있어요. 그 이후에도 높은 점수를 얻으면 3별을 받을 수 있어요.';
+  const sample=comparisonOptions.campaign&&developerAttempt&&root.CubePopSample?.stage===n+1?root.CubePopSample:null;
+  root.GimmickArt.clear();layout=comparisonOptions.campaign?D.forPlay(n+1):D.get(n+1);state=R.create(layout,forcedSeed??sample?.seed??seed(n),comparisonOptions);shown=state;root.GimmickFeedback?.prepare(state);stageColors=[0,1,2,3,4,5];faceColorIdx=[0,1,2,3,4,5];
+  cfgMoves=state.moves;cfgPar=state.rating?.par??D.get(n+1).par;if(!keepScore)score=0;stageStartScore=score;busy=false;over=false;skipReq=false;lastRolled=null;
+  $('gardenRatingHint').textContent=state.rating.efficientActions+'수 안에 클리어하면 별 3개를 받아요. 이후에도 점수로 별 3개에 도전할 수 있어요.';
   $('skipBtn').classList.remove('show');$('overlay').classList.remove('show');document.body.classList.add('gimmickGame');
+  challenge=root.GardenChallenges.create(state);
+  // Recompute the starting totals even when two consecutive stages share icons.
+  hud.removeAttribute('data-signature');
+  if(sample){
+   renderHud();
+   for(const input of sample.path){
+    const r=R.action(state,input);
+    if(!r.valid)throw Error('Invalid sample at stage '+(n+1));
+    challenge.advance(r.events);history.push({...input});
+   }
+  }
   beginLesson();sync(state);
   if(D.get(n+1).onboarding&&!root.__SIM)openHelp();
  }
- async function play(input){if(!active()||busy||over||movesLeft<=0)return false;const began=root.performance?.now()||Date.now(),result=R.action(state,input);root.GimmickPlay.lastResolveMs=(root.performance?.now()||Date.now())-began;if(!result.valid){feedback('이 칸에서는 그 조작을 할 수 없어요.');return false;}
+ async function play(input){if(!active()||busy||over||movesLeft<=0||root.Hearts?.canPlay()===false)return false;const began=root.performance?.now()||Date.now(),result=R.action(state,input);root.GimmickPlay.lastResolveMs=(root.performance?.now()||Date.now())-began;if(!result.valid){feedback('이 칸에서는 그 조작을 할 수 없어요.');return false;}
+  root.Hearts?.spend();
   const run=epoch,watch=openedHelp;history.push({...input});closeHelp();observing=watch;cancelBoardPointers();unarmWild();busy=true;root.GimmickArt.phase(true);movesLeft=state.moves;updateHUD();
-  try{await animate(result.events,run);if(run!==epoch)return false;sync(state);
+  try{await animate(result.events,run);if(run!==epoch)return false;
+   // Consume exactly one valid, settled input. The bonus animation below never enters the tracker.
+   challenge.advance(result.events);sync(state);
    if(state.status==='won'){
     over=true;const remainingMoves=state.moves,initialScore=state.score,events=R.finale(state),count=events.filter(e=>e.type==='bonus-spawn').length;
     await root.GimmickFeedback?.waitForStarPeak?.();if(run!==epoch)return false;
@@ -236,7 +272,7 @@
     if(run!==epoch)return false;await animate(events,run);if(run!==epoch)return false;sync(state);
     if(root.BonusFinale)await root.BonusFinale.settle(updateHUD);if(run!==epoch)return false;busy=false;winStage();
    }
-   else if(state.status==='lost'){await root.GimmickFeedback?.waitForStarPeak?.();if(run!==epoch)return false;busy=false;failStage();const extra=R.remaining(state).filter(g=>g.type!=='color'&&g.left);const p=document.createElement('p');p.className='gmRemaining';p.innerHTML=extra.map(g=>goalMark(g.type)+' '+names[g.type]+' '+g.left+' 남음').join(' · ');$('ovSub').append(p);}
+   else if(state.status==='lost'){await root.GimmickFeedback?.waitForStarPeak?.();if(run!==epoch)return false;busy=false;failStage();}
   }finally{if(run===epoch){if(observing)closeHelp();busy=false;root.GimmickArt.phase(false);terrain(state);updateHUD();}}
   return true;
  }
@@ -246,8 +282,8 @@
  }
  function arm(e){armWild(e);for(const row of grid)for(const x of row)if(x&&!R.playable(shown||state,R.key(x.r,x.c))){x.el.classList.remove('pickable');pickableCells.delete(x.r+','+x.c);}}
  function pick(ci){const e=armedWild;unarmWild();if(e)return play({type:'bomb',k:R.key(e.r,e.c),color:ci});}
- function stop(){epoch++;root.BonusFinale?.cancel();root.GimmickFeedback?.reset();root.GimmickArt.clear();closeHelp();root.CubePopEffects?.clear();for(const e of entities.values())e.el.remove();entities.clear();if(layer)layer.innerHTML='';if(vineLayer)vineLayer.innerHTML='';if(hud)hud.hidden=true;state=shown=null;document.body.classList.remove('gimmickGame');}
+ function stop(){epoch++;root.BonusFinale?.cancel();root.GimmickFeedback?.reset();root.GimmickArt.clear();closeHelp();root.CubePopEffects?.clear();for(const e of entities.values())e.el.remove();entities.clear();if(layer)layer.innerHTML='';if(vineLayer)vineLayer.innerHTML='';if(hud)hud.hidden=true;state=shown=challenge=null;document.body.classList.remove('gimmickGame');}
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHelp();});
  root.addEventListener('resize',positionHelp);root.addEventListener('scroll',positionHelp,{passive:true});
- root.GimmickPlay={displayState:()=>shown||state,active,start,stop,config,play,tap,pick,canUse,reject,hud:renderHud,closeHelp,openHelp,positionHelp,repaint:()=>active()&&terrain(shown||state),done:()=>!!state&&R.complete(state),snapshot:()=>R.copy(state),replay:()=>({version:state?.version,ratingVersion:state?.rating?.version,stage:stageNo+1,seed:state?.seed,actions:history.slice()}),sync:()=>state&&sync(state)};
+ root.GimmickPlay={displayState:()=>shown||state,challenge:()=>challenge?.detail(),active,start,stop,config,play,tap,pick,canUse,reject,hud:renderHud,closeHelp,openHelp,positionHelp,repaint:()=>active()&&terrain(shown||state),done:()=>!!state&&R.complete(state),snapshot:()=>R.copy(state),replay:()=>({version:state?.version,ratingVersion:state?.rating?.version,stage:stageNo+1,seed:state?.seed,actions:history.slice()}),sync:()=>state&&sync(state)};
 })(window);

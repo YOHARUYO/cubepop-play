@@ -49,6 +49,7 @@
   // the fallback, not an unbounded reroll or a change to legacy random calls.
   const s=base(def,seed);let made=false;
   if(def.rating)s.rating=copy(def.rating);
+  if(def.finishBomb)s.finish={charge:0,need:3,id:null,used:false};
   const requestedPolicy=options.icePolicy||'legacy-unconfirmed';
   if(!['legacy-unconfirmed','match-qa','adjacent-qa'].includes(requestedPolicy))throw Error('Unknown ice comparison policy');
   s.icePolicy='legacy-unconfirmed'; // identical initial boards for policy A/B
@@ -56,10 +57,10 @@
   s.thawRule='rematch-after-thaw';
   for(const g of s.locks){g.keyState='pending';g.carrierCubeId=null;}
   const applyIce=()=>{for(const p of def.ice){const e=s.cells[key(p.r,p.c)];if(!e)throw Error('Ice on blocked terrain');e.ice=p.layers;}};
+  const openings=[def.intro,...(def.alternatives||[])];
   for(let attempt=0;attempt<(options.forceFallback?0:64);attempt++){
    for(let k=0;k<36;k++)s.cells[k]=blocked(s,k)?null:cube(s,k);
-   const intro=def.intro;
-   for(const p of intro.match){const k=key(...p);if(!s.cells[k])continue;const target=k===key(...intro.target);
+   for(const intro of openings)for(const p of intro.match){const k=key(...p);if(!s.cells[k])continue;const target=k===key(...intro.target);
     const choices=orientations.filter(o=>target?o.U!==intro.color&&pull(o,dirs[intro.direction]).U===intro.color:o.U===intro.color);
     s.cells[k].o={...choices[Math.floor(random(s)*choices.length)]};
    }
@@ -70,9 +71,17 @@
    // then repair only non-intro cells deterministically until no run remains.
    s.seq=0;
    for(let k=0;k<36;k++)s.cells[k]=blocked(s,k)?null:cube(s,k,orientations.find(o=>o.U===(Math.floor(k/6)+k%6)%6));
-   for(const p of def.intro.match){const k=key(...p),target=k===key(...def.intro.target);s.cells[k].o={...orientations.find(o=>target?o.U!==def.intro.color&&pull(o,dirs[def.intro.direction]).U===def.intro.color:o.U===def.intro.color)};}
-   const fixed=new Set([...def.intro.match.map(p=>key(...p)),...def.ice.map(p=>key(p.r,p.c))]);
-   for(const p of def.ice)s.cells[key(p.r,p.c)].o={...orientations.find(o=>o.U===def.intro.color)};
+   const fixed=new Set();
+   for(const p of def.ice){
+    const k=key(p.r,p.c);
+    fixed.add(k);
+    s.cells[k].o={...orientations.find(o=>o.U===def.intro.color)};
+   }
+   for(const intro of openings)for(const p of intro.match){
+    const k=key(...p),target=k===key(...intro.target);
+    fixed.add(k);
+    s.cells[k].o={...orientations.find(o=>target?o.U!==intro.color&&pull(o,dirs[intro.direction]).U===intro.color:o.U===intro.color)};
+   }
    for(let k=0;k<36;k++)if(s.cells[k]&&!fixed.has(k))s.cells[k].o={...orientations.find(o=>o.U===(Math.floor(k/6)+k%6)%6)};
    for(let guard=0;guard<72&&runs(s).length;guard++)for(const run of runs(s)){
     const k=run.cells.find(k=>!fixed.has(k));if(k===undefined)throw Error('Invalid intro triple');
@@ -82,7 +91,7 @@
   }
   applyIce();
   if(iceAccess(s).length)throw Error('Authored ice has no compatible match access');
-  if(def.ice.some(p=>key(p.r,p.c)===key(...def.intro.target)))throw Error('Intro cannot rotate frozen cube');
+  if(openings.some(intro=>def.ice.some(p=>key(p.r,p.c)===key(...intro.target))))throw Error('Intro cannot rotate frozen cube');
   bindKeys(s);
   s.icePolicy=requestedPolicy;
   return s;
@@ -154,6 +163,64 @@
   if(fresh.length)emit('spawn',{fresh});
   const falls=gravity(s);emit('fall',{falls});return consumed.length+damages.length+release.size;
  }
+ // After three clears in separate manual turns with at most two items left,
+ // grant one line bomb per board. Keep the top colour and ID. Only a subsequent player action
+ // can detonate it, so this never awards a goal or a stamp by itself.
+ const leftCount=s=>remaining(s).reduce((sum,g)=>sum+g.left,0);
+ function finisher(s){
+  if(!s.finish?.id||s.status!=='playing')return null;
+  const e=s.cells.find(e=>e?.id===s.finish.id&&e.bomb);
+  // A beam may fall past its target when the player takes a different route.
+  if(!e||!playable(s,e.k))return null;
+  const {targets}=finishTargets(s);
+  return range(s,e.k,e.bomb).some(k=>targets.has(k))?e:null;
+ }
+ function finishTargets(s){
+  const targets=new Set([...s.vines,...s.stars.filter(t=>!t.lit).map(t=>t.k)]);
+  const keys=new Set(s.locks.filter(g=>!g.open).map(g=>g.carrierCubeId));
+  const colors=new Set(s.goals.filter(g=>g.got<g.need).map(g=>g.ci));
+  for(const e of s.cells)if(e&&(e.ice||keys.has(e.id)||colors.has(color(e))))targets.add(e.k);
+  return {targets,keys};
+ }
+ function aimFinish(s,priorId){
+  const {targets,keys}=finishTargets(s);
+  if(!targets.size)return null;
+  const rotors=new Set(s.rotors.map(t=>key(t.r,t.c)));
+  const adjacentBomb=k=>[k-6,k+6,k-1,k+1].some(j=>s.cells[j]?.bomb&&playable(s,j)&&
+   Math.abs(j%6-k%6)+Math.abs(Math.floor(j/6)-Math.floor(k/6))===1);
+  let best=null;
+  for(const e of s.cells){
+   if(!e||!playable(s,e.k)||e.ice||adjacentBomb(e.k))continue;
+   if(e.bomb&&!['H','V'].includes(e.bomb))continue;
+   if(!e.bomb&&(keys.has(e.id)||rotors.has(e.k)))continue;
+   for(const type of e.bomb?[e.bomb]:['H','V']){
+    const hits=range(s,e.k,type).filter(k=>targets.has(k));
+    if(!hits.length)continue;
+    // Reuse a working beam if possible, then prefer a fresh cube on the
+    // best line. Stay off the objective itself when a clear approach exists.
+    const merit=(e.bomb?100:0)+hits.length*10+(e.id>priorId?3:0)+(targets.has(e.k)?0:2);
+    if(!best||best.merit<merit)best={e,type,merit};
+   }
+  }
+  return best;
+ }
+ function finishTurn(s,before,priorId,cleared,emit){
+  if(!s.finish)return;
+  const f=s.finish;
+  if(s.status!=='playing'){f.charge=0;f.id=null;return;}
+  if(finisher(s))return;
+  f.id=null;
+  if(f.used||before>2||!cleared)return;
+  if(++f.charge<f.need)return;
+  const aim=aimFinish(s,priorId);
+  if(!aim){f.charge=f.need-1;return;}
+  const {e,type}=aim;
+  f.charge=0;f.used=true;f.id=e.id;
+  if(!e.bomb){
+   e.ci=color(e);e.bomb=type;delete e.o;
+   emit('finish-bomb',{fresh:[copy(e)]});
+  }
+ }
  function action(s,input,options={}){
   if(s.status!=='playing')return {valid:false,events:[],reason:'finished'};
   const k=input.k,e=s.cells[k];if(!e||!playable(s,k))return {valid:false,events:[],reason:'blocked'};
@@ -169,7 +236,13 @@
     if(!partner&&!neighbor.some(k=>s.cells[k]&&!s.cells[k].bomb&&color(s.cells[k])===input.color))return {valid:false,events:[],reason:'choose-neighbor'};
    }else partner=neighbor.map(k=>s.cells[k]).find(x=>x?.bomb)||null;
   }
-  const events=[],emit=(type,detail={})=>{s.event++;if(options.events!==false)events.push({type,id:s.event,action:s.action,...detail,state:copy(s)});};
+  const beforeLeft=s.finish?leftCount(s):0,priorId=s.seq;
+  let playerPhase=true,cleared=false;
+  const events=[],emit=(type,detail={})=>{
+   if(playerPhase&&type==='clear')cleared=true;
+   s.event++;
+   if(options.events!==false)events.push({type,id:s.event,action:s.action,...detail,state:copy(s)});
+  };
   s.moves--;s.action++;s.damaged=[];
   let last=input.type==='roll'?k:undefined;
   if(input.type==='roll'){const before=copy(e.o);e.o=pull(e.o,dirs[input.dir]);emit('roll',{turns:[{id:e.id,k,dir:input.dir,before}]});}
@@ -193,14 +266,16 @@
    // Replacement locations are consumed once here, unlike legacy 1–20.
    if(!hit(s,targets,spawns,mult++,emit))throw Error('Resolution made no progress');last=undefined;
   }throw Error('Cascade bound exceeded');};
-  settle();
+  settle();playerPhase=false;
   if(!complete(s)&&s.period){s.countdown--;if(s.countdown===0){
    s.countdown=s.period;const turns=[];
    for(const rotor of s.rotors){const at=key(rotor.r,rotor.c),x=s.cells[at];if(!canRotate(s,at))continue;turns.push({id:x.id,k:at,dir:rotor.direction,before:copy(x.o)});}
    for(const t of turns)s.cells[t.k].o=pull(s.cells[t.k].o,dirs[t.dir]);
    emit('auto',{turns});settle();
   }}
-  s.status=complete(s)?'won':s.moves<=0?'lost':'playing';emit('settled');
+  s.status=complete(s)?'won':s.moves<=0?'lost':'playing';
+  finishTurn(s,beforeLeft,priorId,cleared,emit);
+  emit('settled');
   return {valid:true,events,status:s.status};
  }
  function actions(s){const list=[];for(let k=0;k<36;k++){const e=s.cells[k];if(!e||!playable(s,k)||e.ice)continue;
@@ -238,6 +313,6 @@
   s.finaleBreakdown.explosionScore=s.score-playScore-moveBonus-efficiencyBonus;
   emit('settled');return events;
  }
- const api={create,action,actions,finale,remaining,complete,segments,runs,spawnPlan,validate,color,pull,dirs,orientations,copy,key,rc,playable,canRotate,canMatch,canFall,bindKeys,iceAccess,gravity};
+ const api={create,action,actions,finale,finisher,remaining,complete,segments,runs,spawnPlan,validate,color,pull,dirs,orientations,copy,key,rc,playable,canRotate,canMatch,canFall,bindKeys,iceAccess,gravity};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.CubePopGimmicks=api;
 })(typeof window==='object'?window:globalThis);

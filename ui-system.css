@@ -1,0 +1,114 @@
+/* Cube Pop · depth follows role. The actual button artwork is rendered by
+   HomeMapSurfaces. Panels, selection tracks and readouts never borrow that rim. */
+:root{
+ --ui-ink:#243e61;--ui-teal:#20576c;--ui-paper:#fff8e9;--ui-leaf:#28735e;
+ --ui-edge:#ddc393;--ui-gold:#ffd34f;--ui-red:#a43850;--ui-muted:#52637a;
+ --ui-head:radial-gradient(ellipse at 10% 0%,#296978,transparent 90%),#1d425f;
+ --ui-sheet:linear-gradient(160deg,#fffcf3,#fff8e9 58%,#fff3da);
+ --ui-panel-shadow:inset 0 2px #fff,0 4px #e4cfa6,0 7px var(--ui-ink),0 18px 36px #112c4f4d;
+ --ui-border:2px solid var(--ui-ink);
+ --ui-track:#eee4cd;--ui-inset:inset 0 1px 3px #76582b30,0 1px #fff;
+ --ui-title:'CP Jua',sans-serif;--ui-body:'CP Noto',sans-serif;
+ --j-ink:var(--ui-ink);--j-sun:var(--ui-gold);--j-cream:var(--ui-paper);--j-leaf:var(--ui-leaf)
+}
+/* Modal surfaces and their stitched headings */
+#heartDialog,#setModal .modalInner,.restartLayer .restartDialog,body.mPlay .coreResultLayer #overlay{
+ color:var(--ui-ink);background:var(--ui-sheet);border:var(--ui-border);border-radius:22px;
+ box-shadow:var(--ui-panel-shadow)
+}
+#heartDialog::backdrop,#album::backdrop{background:#102941aa;backdrop-filter:blur(2px)}
+#setModal.modal,.restartLayer{background:#102941aa;backdrop-filter:blur(2px)}
+#heartDialog,#setModal .modalInner{
+ --inset:18px;
+ box-sizing:border-box;width:min(392px,calc(100vw - 24px));max-width:calc(100vw - 24px);
+ max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;scroll-padding-block:82px 16px;
+ padding:0 var(--inset) 22px;scrollbar-width:thin;scrollbar-color:#bba782 transparent
+}
+#heartDialog .uiHead,#setModal .uiHead{
+ position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
+ padding:14px 14px 12px 20px;margin:0 calc(-1 * var(--inset)) 12px;gap:10px;
+ background:var(--ui-head);color:#fffbef;border-bottom:3px solid #deb35a;text-align:left
+}
+.uiHead::after{content:"";position:absolute;pointer-events:none;inset:5px;border:1px dashed #e7d5936b;border-radius:13px 13px 4px 4px}
+.uiHead small{display:block;color:#f5d990;letter-spacing:1.6px;font:700 10px/14px var(--ui-body)}
+#heartDialog .uiHead h2,#setModal .uiHead h2{margin:0;padding:0;color:inherit;text-shadow:none;letter-spacing:0;font:400 26px/32px var(--ui-title)}
+#setModal .uiHead .close{inset:auto;flex:none;margin:0;padding:0;border-radius:12px;background:var(--ui-paper);box-shadow:none;cursor:pointer}
+#heartDialog .heartBalance{background:linear-gradient(#fff5e8,#ffe9db);border:1px solid #e9c4a7;box-shadow:inset 0 1px 3px #ae73322d,0 1px #fff}
+/* Inline selection is deliberately recessed, like the passport tabs. */
+#setModal .modalInner{text-align:left;font:400 14px/1.5 var(--ui-body)}
+#setModal .setLabel,#setModal .settingRow{color:var(--ui-ink);font:400 17px/22px var(--ui-title)}
+#setModal .setLabel{margin:0 0 6px}
+#setModal .seg{display:grid;grid-template-columns:1fr 1fr;padding:3px;gap:4px;border-radius:15px;background:var(--ui-track);box-shadow:var(--ui-inset);margin:0}
+#setModal .seg button{
+ min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;
+ margin:0;padding:2px 0;background:none;box-shadow:none;color:#495869;
+ font:400 17px/20px var(--ui-title);border-radius:12px;border:none;cursor:pointer
+}
+#setModal .seg button.on{color:#fffcf1;background:var(--ui-teal);box-shadow:inset 0 1px #ffffff40,0 1px 1px #18395230}
+#setModal .seg .segSub{margin:0;color:inherit;font:400 12px/16px var(--ui-title);opacity:.9}
+#setModal .settingRow{padding:0;border:0;border-top:1px dashed var(--ui-edge);min-height:46px;margin:0;cursor:pointer}
+#setModal .settingRow input{
+ flex:none;width:46px;height:26px;padding:0;margin:0;border:1px solid #b1a48e;
+ background:#ddd4c2;box-shadow:inset 0 2px 3px #6f523638
+}
+#setModal .settingRow input::after{
+ width:20px;height:20px;left:2px;top:2px;background:linear-gradient(#fffdf5,#ffeec6);
+ box-shadow:0 1px 2px #1b344988,inset 0 1px white
+}
+#setModal .settingRow input:checked{background:var(--ui-leaf);border-color:#1a604d}
+#setModal .settingRow input:checked::after{transform:translateX(20px)}
+#setModal :is(.setDesc,.settingHelp,.tutorialReplayHint){
+ margin:6px 0 10px;letter-spacing:0;text-align:left;color:var(--ui-muted);
+ font:400 14px/1.54 var(--ui-body);word-break:keep-all
+}
+#setModal .settingRow+.settingHelp{margin-top:0}
+#setModal .tutorialReplay{width:100%;height:44px;margin:10px 0 6px;padding:0 8px;color:var(--ui-ink);background:#fff0c9;font:400 17px/1 var(--ui-title)}
+#setModal .tutorialReplay+.settingHelp,#setModal #gardenRatingHint{text-align:center;margin-bottom:2px;font-size:13px}
+#setModal #gardenRulesSetting{margin-top:0}
+#setModal #gardenRatingHint{padding-bottom:10px;border-bottom:1px dashed var(--ui-edge);margin-bottom:10px}
+body.mPlay #overlay:not(.stageClear) #ovSub{word-break:keep-all;text-wrap:balance}
+body.mPlay #overlay:not(.stageClear) #ovBtns .cpButton,body.mPlay .restartActions .cpButton{font:400 17px/22px var(--ui-title)}
+.restartDialog #restartBody{text-wrap:balance}
+.restartDialog .quitHeart{color:var(--ui-red);display:flex;align-items:center;justify-content:center;gap:4px}
+.restartDialog .quitHeart::before{content:"";width:17px;height:17px;background:url('assets/pastel-garden/heart-full.svg') center/contain no-repeat;flex:none}
+body.mPlay .coreResultLayer{background:#102941aa}
+@media(prefers-reduced-motion:no-preference){
+ .challengeGoal.complete .challengeState img{animation:challenge-tick .26s ease-out both}
+ @keyframes challenge-tick{0%{transform:scale(.6)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+}
+@media(max-height:700px),(max-width:359px){
+ #heartDialog,#setModal .modalInner{--inset:14px;padding-bottom:18px}
+ #heartDialog .uiHead,#setModal .uiHead{padding:9px 10px 8px 16px;margin-bottom:9px}
+ #heartDialog .uiHead h2,#setModal .uiHead h2{font-size:23px;line-height:26px}
+ #setModal .settingRow{min-height:44px;font-size:16px}
+ #setModal :is(.setDesc,.settingHelp,.tutorialReplayHint){font-size:13px;margin-bottom:6px}
+ #setModal .seg button{font-size:16px}
+}
+/* Counters, task panels, tutorial callouts and reward cards share a paper surface. */
+body.mPlay .goalsCard.card::before{
+ background:linear-gradient(145deg,#fffdf5f5,#fff5e2f5);border:1px solid #d8bb8d;
+ box-shadow:inset 0 2px #fff,0 2px #ab845450;border-radius:20px
+}
+body.mPlay .stageHead #stageV,body.mHome #homeScr .homeSub{
+ background:var(--ui-paper);color:var(--ui-ink);box-shadow:inset 0 0 0 1px #d8bb8d,0 1px #fff9
+}
+body.mPlay .stageHead #stageV{padding-inline:13px}
+body.mPlay #stageHearts:not([hidden]){color:var(--ui-red)}
+body.mPlay :is(#goals,.gmCards) .hudGoal .hudTrack{background:#e9ddc8;box-shadow:inset 0 1px 1px #9e703436}
+body.mPlay .goalsCard .hudScoreLine .scoreLabel{color:var(--ui-muted);letter-spacing:1px}
+#overlay.stageClear .scLabel{color:var(--ui-muted);-webkit-text-stroke:0;text-shadow:none}
+#overlay.stageClear .scScore .resultStats [data-stat]{
+ border:1px solid var(--ui-edge);border-radius:13px;box-shadow:inset 0 1px #fff;
+ background:linear-gradient(#fffdf7,#fff1d7);color:var(--ui-ink)
+}
+#overlay.stageClear .scScore .resultStats dt{color:var(--ui-muted)}
+#overlay.stageClear .scScore [data-stat=heart] dd{color:var(--ui-red)}
+#overlay.stageClear .scScore [data-stat=stars] dd{color:#81540a}
+#overlay.stageClear .scScore [data-stat=best] dd{color:var(--ui-leaf)}
+#overlay.stageClear .scScore .earnedSeal{background:#fff4d5;box-shadow:inset 0 1px #fff;border-color:#c0924e}
+#overlay.stageClear .postcardWin{border-color:var(--ui-edge);box-shadow:inset 0 1px #fff9}
+#tutorialOverlay #playGuide,body #gimmickHelp{background-color:var(--ui-paper);border:var(--ui-border);color:var(--ui-ink);box-shadow:0 4px var(--ui-ink),0 9px 18px #1b2d481f}
+#tutorialOverlay #tutorialDirection,body #gimmickHelp .gmFirstMove{background:#ffefc5;box-shadow:var(--ui-inset)}
+#tutorialOverlay #guideCount .hintCost{background:#ffedb6;color:#634114}
+#tutorialOverlay #exitLesson{font:400 14px/20px var(--ui-title);color:var(--ui-teal)}
+@media(prefers-reduced-motion:reduce){#setModal .settingRow input::after{transition:none}}

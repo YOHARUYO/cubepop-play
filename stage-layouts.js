@@ -2884,6 +2884,84 @@
   41:8,42:9,43:10,44:9,45:10,46:10,47:10,48:12,49:11,50:14
  };
  for(const d of stages)d.rating={version:'efficiency-1',efficientActions:efficiencyActions[d.stage],par:d.par};
- const api={version:"gardens-gimmicks-2.2-astral",ratingVersion:'efficiency-1',stages,get:n=>stages.find(d=>d.stage===n)};
+ // Preserve the original layouts for recorded replays. The campaign uses
+ // its own opening, goal and medal settings with the original seed stream.
+ // [first cell of line, stride, index of rotating cube, swipe, top colour]
+ const openings={
+  22:[7,6,0,'S',1],23:[22,6,1,'N',0],24:[12,1,2,'W',1],
+  25:[22,6,1,'W',0],26:[10,6,0,'S',1],27:[12,1,2,'N',0],
+  28:[12,6,1,'S',0],29:[27,1,0,'E',1],
+  31:[25,1,1,'N',0],32:[6,1,0,'E',1],33:[20,1,1,'W',0],
+  34:[24,1,1,'N',0],35:[24,1,2,'S',1],36:[26,1,2,'W',0],
+  37:[24,1,0,'W',1],38:[16,6,1,'S',0],39:[24,1,2,'N',1],
+  40:[27,1,1,'S',0]
+ };
+ // Keep historic definitions and RNG keys for saved games and recorded replays.
+ // A campaign revision may change targets and rating without changing dice.
+ const quotas={
+  31:[8,7],32:[7,7],33:[8,7],34:[7,7],35:[8,7],
+  36:[8,8],37:[7,8],38:[9,8],39:[8,9],40:[9,9],
+  41:[7,7],42:[7,8],43:[8,7],44:[8,9],45:[7,7],
+  46:[8,8],47:[8,9],48:[8,8],49:[8,9],50:[8,8]
+ };
+ const speed={22:8,24:9,25:10,26:11,27:10,28:11,29:12,30:11,
+  31:7,32:8,33:9,34:7,35:8,36:8,37:9,38:9,39:10,40:11,
+  41:6,42:7,43:8,44:8,45:10,46:9,47:9,48:10,49:10,50:12};
+ function forPlay(n){
+  const d=stages.find(d=>d.stage===n);
+  if(!d)return d;
+  const next={...d};
+  if(openings[n]){
+   const [k,step,index,direction,color]=openings[n];
+   const match=[0,1,2].map(i=>[Math.floor((k+i*step)/6),(k+i*step)%6]);
+   next.intro={target:match[index],match,direction,color};
+   next.version=d.version+'-journey1';
+  }
+  // Two goals meet at the pass. Keep the size of the valley, but open its
+  // middle and give each wing an independent playable line on every seed.
+  if(n===29||n===30){
+   if(n===29)next.mask=['110011','111111','111111','111111','111111','110011'];
+   const ice=(layers,cells)=>cells.map(([r,c])=>({r,c,layers}));
+   if(n===29){
+    // Cracking the foot of the column first lets the vertical blast finish it.
+    next.rocks=[[2,3]];
+    next.ice=[...ice(2,[[4,4],[1,1],[3,1]]),...ice(1,[[0,4],[2,4],[3,4],[2,0],[4,5]])];
+    next.alternatives=[{target:[1,4],direction:'S',color:0,match:[[0,4],[1,4],[2,4],[3,4]]}];
+   }else{
+    // Keep the cross in the right wing but open the middle rows for follow-ups.
+    next.rocks=[[0,2],[0,3]];
+    // A cross above thick ice keeps the area bomb in range of both layers.
+    next.ice=[...ice(2,[[3,3],[4,4],[1,1]]),...ice(1,[[2,5],[4,3],[3,1],[4,1],[1,4],[3,0],[4,0]])];
+    next.intro={target:[3,4],direction:'N',color:1,match:[[2,4],[3,5],[3,4],[3,3],[4,4]]};
+    next.alternatives=[{target:[4,2],direction:'E',color:0,match:[[4,2],[4,1],[4,0]]}];
+   }
+  }
+  // Show the next garden's silhouette before introducing the vines.
+  if(n===30||n===31)next.mask=['011110','111111','111111','111111','111111','011110'];
+  if(n===31){
+   // The first line frees the central vine. Both upper vines border the crown.
+   next.rocks=[[2,1],[2,4]];
+   next.vines=[[3,2],[1,1],[1,4]];
+  }
+  // Pull isolated edge objectives onto lanes shared with the next match.
+  const iceShift={22:[24,9],23:[24,20],24:[24,21],25:[19,2],26:[32,21],27:[22,15],28:[22,8]}[n];
+  if(iceShift){
+   const [from,to]=iceShift;
+   next.ice=d.ice.map(p=>p.r*6+p.c===from?{...p,r:Math.floor(to/6),c:to%6}:p);
+  }
+  // Keep the number and shape of the constellations, bringing the outer
+  // beacons onto the bridges, columns and moving pads that can light them.
+  const beacons={43:[[4,1]],48:[[4,2],[4,3]],49:[[5,2],[5,3]],50:[[5,1],[5,4]]}[n];
+  if(beacons)next.stars=d.stars.slice(0,-beacons.length).concat(beacons);
+  if(n===45)next.stars=d.stars.map(([r,c])=>r===4?[r,c===0?1:4]:[r,c]);
+  if(quotas[n])next.colors=d.colors.map(([id],i)=>[id,quotas[n][i]]);
+  if(speed[n])next.rating={...d.rating,efficientActions:speed[n]};
+  if(quotas[n]||n===29||n===30||speed[n])next.version=d.version+'-journey2';
+  if(n>=29&&n<=31)next.version=d.version+'-journey3';
+  next.finishBomb=true;
+  next.version+='-finish1';
+  return next;
+ }
+ const api={forPlay,version:"gardens-gimmicks-2.2-astral",ratingVersion:'efficiency-1',stages,get:n=>stages.find(d=>d.stage===n)};
  if(typeof module==="object"&&module.exports)module.exports=api;else root.CubePopStages=api;
 })(typeof window==="object"?window:globalThis);

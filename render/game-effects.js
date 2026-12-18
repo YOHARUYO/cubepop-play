@@ -50,7 +50,33 @@
     e.started=performance.now();e.reduced=reduced();e.particles=[];
     e.strong=e.cells.some(c=>c.strong)&&!creation;e.density=e.strong?Math.min(1,Math.sqrt(6/e.cells.filter(c=>c.strong).length)):1;
     e.life=creation?360:Math.max(340,...(e.bursts||[]).map(b=>b.type==='W'?560:b.type==='COMBO'?520:480));
-    for(const c of e.cells){c.p=point(c.r,c.c);c.w=width(c.r,c.c);poses.set(c.entity,{event:e,cell:c});}
+    for(const c of e.cells){
+      c.p=point(c.r,c.c);c.w=width(c.r,c.c);
+      c.face=shape(c.r,c.c);c.floor=shape(c.r,c.c,0,-.06);
+      poses.set(c.entity,{event:e,cell:c});
+    }
+    // Project real hit geometry once. A clipped blast must not imply the removal
+    // of an untouched or protected cube. Reuse these lists on every frame.
+    e.hits=(e.bursts||[]).map(b=>{
+      const targets=e.cells.filter(c=>b.targets.includes(c.id));
+      const axis=b.type==='H'?'c':b.type==='V'?'r':null,ends=[];
+      const contacts=axis?(b.contacts||[]).map(c=>({
+        ...c,p:point(c.r,c.c),popAt:Math.min(e.coreMs-36,65+22*Math.abs(c[axis]-b[axis]))
+      })):[];
+      if(axis)for(const sign of [-1,1]){
+        let far=b;
+        for(const cell of [...targets,...contacts])if((cell[axis]-far[axis])*sign>0)far=cell;
+        if(far!==b)ends.push(far);
+      }
+      const area=b.type==='A'||(b.type==='COMBO'&&e.bursts.length===1);
+      let edges;
+      if(area&&e.cue&&!e.reduced){
+        // The pitch is 72/64 of a cube. Half a pitch meets the next cell.
+        for(const c of targets)c.bounds??=shape(c.r,c.c,1,-.0625);
+        edges=P.outline(targets).map(({cell,i})=>[cell.bounds[i],cell.bounds[(i+1)%4]]);
+      }
+      return {b,targets,ends,edges,p:point(b.r,b.c),w:width(b.r,b.c)};
+    });
     const cap=innerWidth<=520?96:192;
     for(const previous of active)previous.particles=previous.particles.filter(p=>e.started-previous.started<p.c.popAt+p.delay+p.life);
     // Reclaim old, small afterglow first so the next real clear still reads as fragments.
@@ -80,7 +106,7 @@
     root.CubePopVisual?.wake(e.life);wake();diagnostic();return e;
   }
   function sample(entity,now){const p=poses.get(entity);return p?P.pose(now-p.event.started,p.cell.start,p.event.creation,p.event.reduced,p.cell.strong):null;}
-  function clear(){active=[];poses=new WeakMap();for(const l of layers)l.ctx.clearRect(0,0,l.canvas.width,l.canvas.height);diagnostic();}
+  function clear(){root.CubePopImpactAudio?.stop();active=[];poses=new WeakMap();for(const l of layers)l.ctx.clearRect(0,0,l.canvas.width,l.canvas.height);diagnostic();}
   function ribbon(ctx,from,to,color,age,w,wild=false,arrival=155,density=1){
     const t=Math.max(0,Math.min(1,(age-(wild?70:45))/(wild?70:arrival-45)));if(t<=0||age>(wild?285:230))return;
     const alpha=Math.min(1,((wild?285:230)-age)/65)*density,x=from.x+(to.x-from.x)*t,y=from.y+(to.y-from.y)*t,dx=x-from.x,dy=y-from.y,len=Math.hypot(dx,dy);
@@ -89,27 +115,96 @@
     sprite(ctx,'RIBBON',color,Math.min(150,Math.max(0,age-45)),x,y,w*2,w*2,Math.atan2(dy,dx),alpha*LIGHT);
     if(wild)sprite(ctx,'SPARK',CREAM,Math.max(0,age-70),x,y,w*2.7,w*2.7,0,alpha*LIGHT);
   }
-  function floorEffect(ctx,e,b,age){
+  function floorEffect(ctx,e,{b,targets},age){
     if(e.reduced||age>=e.coreMs-10||e.released)return;
-    const targets=e.cells.filter(c=>b.targets.includes(c.id));if(!targets.length)return;
-    ctx.save();ctx.beginPath();targets.forEach(c=>polygon(ctx,shape(c.r,c.c,0,-.06)));ctx.clip();
-    if(e.reduced){ctx.fillStyle=b.hex;ctx.globalAlpha=.35;ctx.fill();}
-    else{
-      const origin=F.world(b.c*72,b.r*72),q=F.project(origin.x,0,origin.z),px=F.project(origin.x+1,0,origin.z),pz=F.project(origin.x,0,origin.z+1);
-      ctx.transform(px.x-q.x,px.y-q.y,pz.x-q.x,pz.y-q.y,q.x,q.y);
-      sprite(ctx,'SHOCK',CREAM,age,0,0,3.3,3.3,0,LIGHT*.45*e.density);
-    }ctx.restore();
+    if(!targets.length)return;
+    ctx.save();ctx.beginPath();targets.forEach(c=>polygon(ctx,c.floor));ctx.clip();
+    const origin=F.world(b.c*72,b.r*72),q=F.project(origin.x,0,origin.z),px=F.project(origin.x+1,0,origin.z),pz=F.project(origin.x,0,origin.z+1);
+    ctx.transform(px.x-q.x,px.y-q.y,pz.x-q.x,pz.y-q.y,q.x,q.y);
+    sprite(ctx,'SHOCK',CREAM,age,0,0,3.3,3.3,0,LIGHT*.45*e.density);
+    ctx.restore();
+  }
+  const unit=x=>Math.max(0,Math.min(1,x));
+  // Enamel rim, then a warm white core like the stripe on a physical bomb.
+  function edge(ctx,w,color){
+    ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke();
+    ctx.strokeStyle='#fffde9';ctx.lineWidth=w*.47;ctx.stroke();
+  }
+  function glint(ctx,p,size,color,angle=0){
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);ctx.scale(size,size);
+    ctx.beginPath();ctx.moveTo(0,-1);
+    for(let i=0;i<4;i++){ctx.quadraticCurveTo(.11,-.11,1,0);ctx.rotate(Math.PI/2);}
+    ctx.closePath();ctx.fillStyle='#fffdea';ctx.fill();
+    ctx.strokeStyle=color;ctx.lineWidth=.09;ctx.stroke();ctx.restore();
+  }
+  function dart(ctx,origin,target,w,color,age){
+    const t=unit((age-18)/(target.popAt-18));
+    if(!t||age>target.popAt+52)return;
+    const dx=target.p.x-origin.x,dy=target.p.y-origin.y,x=Math.hypot(dx,dy)*t;
+    ctx.save();ctx.translate(origin.x,origin.y);ctx.rotate(Math.atan2(dy,dx));
+    ctx.globalAlpha*=unit((target.popAt+52-age)/52);
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(x,0);edge(ctx,w*.125,color);
+    // Twin bevels face outward. Keep their tails inside the travelled distance.
+    const span=Math.min(x*.65,w*.23);
+    ctx.beginPath();ctx.moveTo(x-span,-span);ctx.lineTo(x,0);ctx.lineTo(x-span,span);
+    edge(ctx,w*.15,color);ctx.restore();
+  }
+  function impact(ctx,e,hit,age){
+    if(!e.cue||age<0||age>e.coreMs||e.released||!hit.targets.length)return;
+    const {b,p,w,targets,edges,ends}=hit;
+    const alpha=unit((e.coreMs-age)/45)*Math.max(.5,e.density);
+    ctx.save();ctx.globalAlpha=alpha;
+    if(edges){
+      // A short pressure wave hits the exact footprint, even in a corner.
+      ctx.save();ctx.beginPath();for(const c of targets)polygon(ctx,c.bounds);ctx.clip();
+      const t=unit(age/129),radius=w*(.15+2.38*t);
+      ctx.globalAlpha*=.88*(1-t);
+      ctx.beginPath();ctx.ellipse(p.x,p.y,radius,radius*.96,0,0,Math.PI*2);
+      edge(ctx,w*.25,b.hex);ctx.restore();
+      ctx.globalAlpha*=unit((age-26)/52);ctx.beginPath();
+      for(const [a,z] of edges){ctx.moveTo(a.x,a.y);ctx.lineTo(z.x,z.y);}
+      edge(ctx,w*.085,'#f69b35');
+    }
+    for(const target of ends)dart(ctx,p,target,w,b.hex,age);
+    if(b.type==='W')for(const c of targets){
+      if(c.id===b.id)continue;
+      const t=unit((age-c.popAt+105)/105);
+      if(t>0&&t<1){
+        ctx.save();ctx.globalAlpha*=Math.sin(t*Math.PI);
+        ctx.beginPath();polygon(ctx,c.face);edge(ctx,c.w*.09,c.hex);
+        glint(ctx,{x:p.x+(c.p.x-p.x)*t,y:p.y+(c.p.y-p.y)*t},w*.18,c.hex);
+        ctx.restore();
+      }
+    }
+    // One compact impact at the source. Suppress overlapping fusion origins.
+    if((e.hits.length===1||b.type==='COMBO'||e.hits[0]===hit)&&age<136){
+      const t=unit(age/136);
+      ctx.globalAlpha=alpha*Math.sin(Math.PI*t);
+      glint(ctx,p,w*(.3+.69*t),b.type==='W'?'#b194ff':'#ffbf46',.24*t);
+    }
+    ctx.restore();
+  }
+  function cascade(ctx,e,age){
+    if(!e.cue?.accent||age<0||age>e.coreMs+60)return;
+    const {chain,accent}=e.cue;
+    ctx.save();
+    for(const c of e.cells){
+      const t=(age-c.popAt+26)/126;
+      if(t<0||t>1)continue;
+      ctx.globalAlpha=Math.sin(Math.PI*t)*Math.min(1,Math.sqrt(6/e.cells.length));
+      ctx.beginPath();ctx.arc(c.p.x,c.p.y,c.w*(.16+.53*t),0,Math.PI*2);
+      edge(ctx,c.w*(.05+.009*chain),accent);
+      if(chain>=3)glint(ctx,c.p,c.w*(.18+.065*chain),accent,t*.47);
+    }
+    ctx.restore();
   }
   function drawEvent(e,now){
     const age=now-e.started,[floor,low,air]=layers.map(l=>l.ctx);
-    for(const b of e.bursts||[]){
-      const p=point(b.r,b.c),w=width(b.r,b.c),targets=e.cells.filter(c=>b.targets.includes(c.id));
-      floorEffect(floor,e,b,age);
+    for(const hit of e.hits){
+      const {b,p,w,targets,ends}=hit;
+      floorEffect(floor,e,hit,age);
       if(e.reduced)continue;
-      if(b.type==='H'||b.type==='V')for(const sign of [-1,1]){
-        const directional=targets.filter(c=>Math.sign((b.type==='H'?c.c-b.c:c.r-b.r))===sign).sort((a,c)=>Math.abs(c.r-b.r)+Math.abs(c.c-b.c)-Math.abs(a.r-b.r)-Math.abs(a.c-b.c));
-        if(directional[0])ribbon(low,p,directional[0].p,b.hex,age,w*.38,false,directional[0].popAt,e.density);
-      }
+      for(const target of ends)ribbon(low,p,target.p,b.hex,age,w*.38,false,target.popAt,e.density);
       if(b.type==='W'){
         sprite(low,'PRISM','#ffffff',age,p.x,p.y,w*1.8);
         targets.filter(c=>c.id!==b.id).forEach(c=>ribbon(low,p,c.p,c.hex,age-(c.popAt-140),w*.085,true,155,e.density));
@@ -118,10 +213,10 @@
     for(const c of e.cells){
       let p=c.p;
       if(e.creation&&c.entity.el.isConnected){const matrix=new DOMMatrix(getComputedStyle(c.entity.el).transform);const pos=F.world(matrix.m41,matrix.m42);p=F.project(pos.x,1,pos.z);}
-      if(e.reduced){if(age<150){low.save();low.globalAlpha=.4*(1-age/150);low.fillStyle=c.hex;low.beginPath();polygon(low,shape(c.r,c.c));low.fill();low.restore();}continue;}
+      if(e.reduced){if(age<150){low.save();low.globalAlpha=.4*(1-age/150);low.fillStyle=c.hex;low.beginPath();polygon(low,c.face);low.fill();low.restore();}continue;}
       if(e.creation){sprite(low,'CROWN',c.hex,age,p.x,p.y,c.w*1.8);continue;}
       const t=age-c.popAt;
-      if(t<0){if(c.strong&&t>=-30){low.save();low.beginPath();polygon(low,shape(c.r,c.c));low.strokeStyle=CREAM;low.lineWidth=c.w*.025;low.globalAlpha=.5*LIGHT*(1+t/30);low.stroke();low.restore();}continue;}
+      if(t<0){if(c.strong&&t>=-30){low.save();low.beginPath();polygon(low,c.face);low.strokeStyle=CREAM;low.lineWidth=c.w*.025;low.globalAlpha=.5*LIGHT*(1+t/30);low.stroke();low.restore();}continue;}
       if(!c.strong){if(t<45){const w=c.w*(.45+.4*t/45);sprite(low,'RUPTURE',CREAM,0,p.x,p.y,w,w,0,.38*(1-t/45),0);}continue;}
       const fade=Math.max(0,1-Math.max(0,t-35)/70),scale=.45+.75*Math.min(1,t/28);
       if(e.bursts?.some(b=>b.type==='W'&&b.id===c.id))continue;
@@ -134,6 +229,10 @@
       const ageP=age-p.c.popAt-p.delay;if(ageP<0||ageP>p.life)continue;
       const t=ageP/p.life,u=1-(1-t)**3,x=p.c.p.x+Math.cos(p.angle)*p.dist*u,y=p.c.p.y+Math.sin(p.angle)*p.dist*u-p.c.w*p.lift*Math.sin(t*Math.PI),alpha=Math.min(1,(1-t)/(p.normal?.55:.52))*Math.min(1,(e.life-age)/45)*(p.dust?.24:1);
       sprite(p.air?air:low,p.id,p.color,ageP,x,y,p.w,p.w,p.spin*t,alpha,p.id==='SPARK'?undefined:p.index);
+    }
+    if(!e.reduced&&e.cue){
+      cascade(air,e,age);
+      for(const hit of e.hits)impact(air,e,hit,age);
     }
   }
   function protect(ctx,entities,now){

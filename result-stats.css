@@ -1,0 +1,129 @@
+/* Stage result tiles keep labels and values bound, including a full 30 / 30. */
+#overlay.stageClear .resultStats{
+ --rs-icon:30px;
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+ margin:11px 0 2px;padding:0;
+ color:var(--j-ink,#243e61);text-align:center;
+ font-family:'CP Jua',sans-serif;font-variant-numeric:tabular-nums;
+}
+#overlay.stageClear .resultStats.rsGarden{grid-template-columns:repeat(4,minmax(0,1fr))}
+#overlay.stageClear .resultStats [data-stat]{
+ position:relative;isolation:isolate;
+ --rs-light:#f5fcff;--rs-base:#dff1ff;--rs-edge:#a3cce6;--rs-ink:#155584;
+ padding:5px 0 4px;margin:0;border-radius:14px;
+ color:var(--rs-ink);background:linear-gradient(var(--rs-light),var(--rs-base));
+ border:1px solid var(--rs-edge);box-shadow:inset 0 2px #fff9,0 2px var(--rs-edge);
+}
+#overlay.stageClear .resultStats [data-stat=best]{
+ --rs-light:#f6ffed;--rs-base:#ddf2db;--rs-edge:#a2d0ad;--rs-ink:#21664a
+}
+#overlay.stageClear .resultStats [data-stat=heart]{
+ --rs-light:#fff7f3;--rs-base:#ffdfde;--rs-edge:#efb3ac;--rs-ink:#a0324b
+}
+#overlay.stageClear .resultStats [data-stat=stars]{
+ --rs-light:#fffbed;--rs-base:#ffeab0;--rs-edge:#e8c572;--rs-ink:#805411
+}
+#overlay.stageClear .resultStats dt,#overlay.stageClear .resultStats dd{
+ display:block;margin:0;padding:0;white-space:nowrap;overflow-wrap:normal;text-align:center
+}
+#overlay.stageClear .resultStats dt{font:400 14px/18px 'CP Jua',sans-serif}
+#overlay.stageClear .resultStats dd{font:400 21px/23px 'CP Jua',sans-serif;color:#1f3853}
+#overlay.stageClear .rsGarden [data-stat=stars] dd{font-size:18px;letter-spacing:-.3px}
+#overlay.stageClear .resultStats .rsIcon{
+ display:block;width:var(--rs-icon);height:var(--rs-icon);object-fit:contain;
+ margin:0 auto 2px;filter:drop-shadow(0 1px 1px #65391a24)
+}
+#overlay.stageClear .rsRibbon{
+ position:absolute;right:-3px;top:-8px;transform:rotate(6deg);
+ padding:1px 5px;border:1px solid #e8ad36;border-radius:8px;
+ font:400 11px/13px 'CP Jua',sans-serif;color:#734614;
+ background:linear-gradient(#fff5ac,#ffc646);box-shadow:0 1px #bd7b27
+}
+#overlay.stageClear .resultNotice{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;
+ padding:6px 8px;margin:9px auto 0;border:1px solid #bedbbe;border-radius:13px;
+ background:linear-gradient(#f3fbe9,#e3f2d9);color:#275e4c;
+ font:400 14px/18px 'CP Jua',sans-serif;
+}
+#overlay.stageClear .resultNotice :is(strong,span){white-space:nowrap;font:inherit}
+#overlay.stageClear .resultNotice strong{font-size:16px}
+@media(max-width:340px){
+ #overlay.stageClear .resultStats{gap:4px}
+ #overlay.stageClear .resultStats dt{font-size:13px}
+ #overlay.stageClear .rsGarden [data-stat=stars] dd{font-size:16px}
+ #overlay.stageClear .resultNotice{padding-inline:4px;gap:2px 7px;font-size:13px}
+ #overlay.stageClear .resultNotice strong{font-size:14px}
+}
+@media(max-height:740px){
+ #overlay.stageClear .resultStats{--rs-icon:19px;margin-top:7px;gap:4px}
+ #overlay.stageClear .resultStats [data-stat]{padding:1px 0 2px;border-radius:11px}
+ #overlay.stageClear .resultStats .rsIcon{margin-bottom:0}
+ #overlay.stageClear .resultStats dt{font-size:12px;line-height:14px}
+ #overlay.stageClear .resultStats dd{font-size:17px;line-height:18px}
+ #overlay.stageClear .rsGarden [data-stat=stars] dd{font-size:15px}
+ #overlay.stageClear .resultStats [data-stat=best]:has(.rsRibbon) .rsIcon{translate:-12px 0}
+ #overlay.stageClear .rsRibbon{top:-5px;right:-2px;font-size:10px;line-height:11px;padding:1px 3px}
+ #overlay.stageClear .resultNotice{padding-block:3px;margin-top:6px}
+}
+
+/* Retry follows the clear screen: stage, goal cards, one tip and an action row. */
+body.mPlay .coreResultLayer:has([data-kind=fail]){
+ background:#132c49a6;backdrop-filter:blur(2px);padding-inline:12px
+}
+body.mPlay .coreResultLayer #overlay[data-kind=fail]{
+ width:364px;min-height:0;max-height:calc(100dvh - 38px);
+ padding:19px 18px 24px;gap:0;justify-content:flex-start;overflow-x:hidden
+}
+body.mPlay #overlay[data-kind=fail] #ovStars{
+ margin:0 0 4px;letter-spacing:1.6px;color:var(--ui-muted);font:400 14px/18px var(--ui-title)
+}
+body.mPlay #overlay[data-kind=fail] #ovTitle{
+ margin:0 0 13px;font:400 27px/34px var(--ui-title);color:var(--ui-ink);text-shadow:none;-webkit-text-stroke:0
+}
+body.mPlay #overlay[data-kind=fail] #ovSub{
+ padding:0;margin:0;border:0;border-top:1px dashed var(--ui-edge);
+ font:400 15px/20px var(--ui-title);color:var(--ui-teal);background:none
+}
+body.mPlay .failSummary{display:flex;align-items:center;justify-content:space-between;padding:11px 0 8px}
+body.mPlay .failSummary .failedHeart{margin:0;font:400 15px/20px var(--ui-title);color:var(--ui-red);gap:4px}
+body.mPlay .failedHeart img{width:20px;height:20px;margin:0}
+body.mPlay #overlay .cpRemaining{display:flex;justify-content:center;gap:6px;margin:0 0 11px}
+body.mPlay #overlay .cpRemainingItem{
+ display:grid;justify-items:center;align-content:center;gap:1px;
+ flex:1;min-width:0;min-height:85px;max-width:150px;padding:6px 0;
+ background:linear-gradient(#fffdf6,#fff1d7);border:1px solid var(--ui-edge);
+ border-radius:13px;box-shadow:inset 0 2px white;font:400 14px/19px var(--ui-title)
+}
+body.mPlay #overlay .cpRemainingItem:only-child{
+ max-width:none;display:flex;align-items:center;min-height:55px;padding-inline:14px;gap:9px
+}
+body.mPlay .cpRemainingItem:only-child b{margin-left:auto}
+body.mPlay .cpRemainingItem b{font:400 20px/23px var(--ui-title);color:var(--ui-ink)}
+body.mPlay .cpRemainingItem .failName{color:var(--ui-muted)}
+body.mPlay .cpRemainingItem .failSymbol{display:grid;place-items:center;width:26px;height:26px}
+body.mPlay .failSymbol :is(img,svg){display:block;width:24px;height:24px;max-width:none;object-fit:contain}
+body.mPlay .retryTip{
+ display:flex;align-items:center;gap:9px;margin:0;padding:10px 12px;
+ background:#ffedbc;border-radius:12px;box-shadow:inset 0 1px 2px #a975232a;
+ color:#634624;text-align:left;text-wrap:balance;font:600 14px/21px var(--ui-body);word-break:keep-all
+}
+body.mPlay .retryTip .hintLamp{
+ flex:none;width:22px;height:22px;stroke:var(--ui-ink);stroke-width:2;stroke-linecap:round;fill:none
+}
+body.mPlay #overlay[data-kind=fail] #ovBtns{
+ display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:9px;margin:15px 0 0;padding:0
+}
+body.mPlay #overlay[data-kind=fail] #ovBtns .primary{grid-row:1;grid-column:2}
+body.mPlay #overlay[data-kind=fail] #ovBtns .cpLabel{
+ display:flex;align-items:center;justify-content:center;gap:5px;
+ position:absolute;inset:0;margin:0;padding:0;max-width:none;white-space:nowrap;font:400 18px/22px var(--ui-title)
+}
+body.mPlay #overlay[data-kind=fail] #ovBtns .cpLabel img{display:block;width:20px;height:20px;margin:0}
+body.mPlay #ovBtns .cpLabel:has(#retryLabel[data-empty=true]) img{content:url('assets/pastel-garden/heart-full.svg')}
+@media(max-width:350px),(max-height:470px){
+ body.mPlay .coreResultLayer #overlay[data-kind=fail]{padding:13px 12px 20px}
+ body.mPlay #overlay[data-kind=fail] #ovTitle{font-size:24px;margin-bottom:8px}
+ body.mPlay #overlay[data-kind=fail] #ovBtns .cpLabel{font-size:16px;gap:3px}
+ body.mPlay .retryTip{font-size:13px;line-height:19px;padding:8px}
+ body.mPlay #overlay .cpRemainingItem{min-height:76px;padding:4px 0}
+}

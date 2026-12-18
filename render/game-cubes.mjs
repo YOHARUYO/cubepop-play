@@ -58,7 +58,10 @@ export function createCubeVisuals(bridge){
     // A sealed cube stays in the game and render cache, but contributes no face or shadow.
     if(record.entity.vined||gimmickFeedback.conceals(record.entity.logicId,now)){record.mesh.visible=record.shadow.visible=false;if(record.ice)record.ice.visible=false;return;}
     const {entity,mesh,materials,shadow}=record,style=getComputedStyle(entity.el),matrix=new DOMMatrix(style.transform==='none'?undefined:style.transform);
-    const position=layout.world(matrix.m41,matrix.m42);let scale=Math.hypot(matrix.m11,matrix.m12)||.001,opacity=Number(style.opacity);
+    // A CSS transition can yield a stale translation during resize or refills.
+    // Settled pieces belong to their logical cell. Only live animations interpolate.
+    const moving=entity.el.classList.contains('falling')||entity.el.style.zIndex==='21'||entity.el.style.zIndex==='22';
+    const position=moving?layout.world(matrix.m41,matrix.m42):layout.world(entity.c*72,entity.r*72);let scale=Math.hypot(matrix.m11,matrix.m12)||.001,opacity=Number(style.opacity);
     // Only replenishment uses the entry boundary; approved in-place rolls
     // retain their complete geometry, including rear-row corner lifts.
     record.entryPlane.constant=entity.el.classList.contains('falling')?(entity.entryRow===undefined?layout.side/2:-layout.world(0,entity.entryRow*72-32).z):100;
@@ -134,7 +137,16 @@ export function createCubeVisuals(bridge){
   const observer=new MutationObserver(()=>wake());observer.observe(document.getElementById('boardInner'),{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
   renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;stats.ready=false;window.CubePopVisual=null;vineRenderer.stop();board.classList.remove('board3d');for(const entity of records.keys())entity.el.classList.remove('renderedCube');host.hidden=true;observer.disconnect();diagnostic();});
   board.classList.add('board3d');for(const entity of bridge.entities())paint(entity);resize();
-  const api={paint,roll,wake,diagnostic,preview:(entity,direction,t)=>{const record=ensure(entity);if(direction)setTurn(record,direction,{fixed:t});else clearTurn(record);render();},captureLayers:()=>{
+  // Commit the last physical positions even on a throttled animation frame.
+  function settle(entities){
+    if(lost||!entities.length)return;
+    for(const e of entities)e.el.style.transition='none';
+    host.getBoundingClientRect();
+    render();
+    for(const e of entities)e.el.style.transition='';
+    wake(100);
+  }
+  const api={paint,roll,wake,settle,diagnostic,preview:(entity,direction,t)=>{const record=ensure(entity);if(direction)setTurn(record,direction,{fixed:t});else clearTurn(record);render();},captureLayers:()=>{
     if(!scaffold)return null;
     renderer.setSize(1536,1536,false);render();const composite=renderer.domElement.toDataURL('image/png');
     scaffold.visible=false;renderer.render(scene,camera);const cubes=renderer.domElement.toDataURL('image/png');

@@ -12,17 +12,29 @@
   if(restore&&focusBefore?.isConnected)focusBefore.focus({preventScroll:true});
   focusBefore=null;
  }
- function requestRestart(){
+ function requestRestart(leaving=false){
   if(!playing()||busy||modal||document.getElementById('overlay').classList.contains('show'))return;
   cancelBoardPointers();focusBefore=document.activeElement;
   modal=document.createElement('div');modal.id='restartConfirm';modal.className='restartLayer';
-  modal.innerHTML='<section class="restartDialog" role="dialog" aria-modal="true" aria-labelledby="restartTitle" aria-describedby="restartBody"><h2 id="restartTitle">다시 시작할까요?</h2><p id="restartBody">해당 스테이지를 다시 플레이하시겠습니까?<br>이번 도전의 진행 내용은 저장되지 않습니다.</p><div class="restartActions"><button type="button" data-no>아니요, 계속</button><button type="button" class="primary" data-yes>네, 다시하기</button></div></section>';
+  modal.innerHTML='<section class="restartDialog" role="dialog" aria-modal="true" aria-labelledby="restartTitle" aria-describedby="restartBody"><h2 id="restartTitle">다시 시작할까요?</h2><p id="restartBody">이번 판을 처음부터 다시 시작해요. 이미 모은 별과 도장은 유지돼요.</p><div class="restartActions"><button type="button" class="primary" data-no>계속하기</button><button type="button" data-yes>다시 시작</button></div></section>';
+  if(leaving){
+   modal.querySelector('h2').textContent='지도로 돌아갈까요?';
+   modal.querySelector('p').textContent='이번 판의 진행은 사라져요. 획득한 별과 최고 기록은 유지돼요.';
+   modal.querySelector('[data-yes]').textContent='지도로 가기';
+  }
+  const life=root.Hearts?.state();
+  if(life?.spent){
+   const msg=document.createElement('strong');msg.className='quitHeart';
+   msg.textContent=leaving?'사용한 하트 1개는 돌아오지 않아요.':
+    life.count?'새 판의 첫 수에 하트 1개를 더 써요.':'하트를 모두 썼어요. 지금 판은 계속할 수 있어요.';
+   modal.querySelector('p').append(msg);
+  }
   inert=[...body.children].filter(el=>!['SCRIPT','STYLE','LINK'].includes(el.tagName)).map(el=>[el,el.inert]);
   for(const [el] of inert)el.inert=true;
   body.append(modal);root.CorePlay.paintButtons();
   const no=modal.querySelector('[data-no]'),yes=modal.querySelector('[data-yes]');
   no.onclick=()=>closeRestart();
-  yes.onclick=()=>{if(!modal)return;yes.disabled=true;closeRestart();restartStage();};
+  yes.onclick=()=>{if(!modal)return;yes.disabled=true;closeRestart();if(leaving)goMap();else restartStage();};
   modal.onkeydown=e=>{
    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeRestart();}
    else if(e.key==='Tab'){e.preventDefault();(document.activeElement===no&&!e.shiftKey||document.activeElement===yes&&e.shiftKey?yes:no).focus();}
@@ -32,7 +44,7 @@
  }
  document.addEventListener('focusin',e=>{if(modal&&!modal.contains(e.target))modal.querySelector('[data-no]').focus({preventScroll:true});});
  const restart=document.querySelector('.controls button[onclick*="restartStage"]');
- restart?.removeAttribute('onclick');restart?.addEventListener('click',requestRestart);
+ restart?.removeAttribute('onclick');restart?.addEventListener('click',()=>requestRestart());
  function down(e){
   if(e.pointerType==='mouse')return;
   pointers.add(e.pointerId);
@@ -67,5 +79,6 @@
  new MutationObserver(schedule).observe(body,{attributes:true,attributeFilter:['class']});
  new ResizeObserver(schedule).observe(app);
  root.addEventListener('resize',schedule,{passive:true});root.visualViewport?.addEventListener('resize',schedule,{passive:true});
- root.MobilePlay={requestRestart,closeRestart,sync};schedule();
+ function leave(){if(busy)return;if(!over&&movesLeft<cfgMoves)requestRestart(true);else goMap();}
+ root.MobilePlay={leave,requestRestart,closeRestart,sync};schedule();
 })(window);

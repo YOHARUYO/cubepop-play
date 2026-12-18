@@ -418,6 +418,7 @@
   <div class="mapHead">
     <button class="backBtn" onclick="goHome()">‹</button>
     <h2>스테이지 선택</h2>
+    <button id="gardenBook" aria-label="정원 여권 열기" title="정원 여권"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4Q8 3 12 6Q16 3 20 4V20Q16 19 12 21Q8 19 4 20ZM12 6V21"/><path d="M7 9 9 10M15 10 17 9M7 13 9 14M15 14 17 13"/></svg></button>
   </div>
   <div class="mapView">
     <div class="mapScroll" id="mapScroll"><div class="mapCanvas" id="mapCanvas"></div></div>
@@ -429,7 +430,10 @@
 <div class="app">
 
   <header class="gameBrand">
-      <button class="topBack" onclick="goMap()" aria-label="스테이지 선택으로" data-game-lock><img src="assets/pastel-garden/icons/back.svg" alt=""></button>
+      <button class="topBack" onclick="window.MobilePlay.leave()" aria-label="스테이지 선택으로" data-game-lock><img src="assets/pastel-garden/icons/back.svg" alt=""></button>
+    <button id="guideMove" aria-label="힌트 보기" aria-pressed="false" title="힌트 보기" data-game-lock hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="hintLamp"><path class="bulb" d="M9 16c-.25-3.8-3.9-3.9-3.9-8a6.9 6.9 0 1 1 13.8 0c0 4.1-3.65 4.2-3.9 8Z"/><path d="M9.5 19.2h5M11 22h2m-1-6v-5l-2.3-2.3M12 11l2.3-2.3"/><path class="lampShine" d="M8 7q.48-2.2 2.7-2.9"/></svg>
+    </button>
     <div class="stageHead"><h1>CUBEPOP</h1>
       <span class="sn" id="stageV">STAGE 1</span>
     </div>
@@ -503,31 +507,62 @@
 </div>
 
 <!-- ===== settings modal ===== -->
+<dialog id="album" aria-labelledby="albumTitle">
+ <header class="passportHead">
+  <div><small>GARDEN PASSPORT</small><h2 id="albumTitle">정원 여권</h2></div>
+  <span id="passportTotal"></span>
+  <button type="button" id="closeBook" aria-label="여권 닫기">×</button>
+ </header>
+ <nav class="passportTabs" aria-label="여권 내용">
+  <button type="button" id="stampsTab" aria-controls="gardenJournal" aria-pressed="true">여행 도장</button>
+  <button type="button" id="cardsTab" aria-controls="cardCollection" aria-pressed="false">정원 엽서</button>
+ </nav>
+ <section id="gardenJournal" aria-label="나의 여행 도장">
+  <div id="stampSheets"></div>
+  <div id="stampDetail" aria-live="polite"></div>
+ </section>
+ <section id="cardCollection" hidden>
+  <p>한 정원을 완주하면 엽서가 열려요.</p>
+  <div id="postcards"></div>
+ </section>
+</dialog>
 <div class="modal" id="setModal">
   <div class="modalInner">
-    <button class="close" onclick="closeSettings()">✕</button>
-    <h2>도움말 및 설정</h2>
+    <header class="uiHead">
+      <div><small>GARDEN GUIDE</small><h2>도움말 및 설정</h2></div>
+      <button class="close" aria-label="설정 닫기" onclick="closeSettings()">✕</button>
+    </header>
     <div class="setLabel">색상 모드</div>
     <div class="seg">
       <button id="segBase" onclick="setVivid(false)">기본</button>
       <button id="segVivid" onclick="setVivid(true)">비비드<span class="segSub">색약 친화</span></button>
     </div>
-    <div class="setDesc">비비드 모드는 적록 색약에서도 파랑·보라, 빨강·주황이 뚜렷이 구분되도록 검증된 고채도 팔레트입니다.</div>
+    <div class="setDesc">색을 구분하기 어려우면 비비드 모드를 켜 보세요.</div>
     <label class="settingRow" for="previewToggle"><span>큐브 면 배치 말풍선</span><input type="checkbox" id="previewToggle" role="switch" checked></label>
-    <p class="settingHelp">큐브를 누르고 있으면 가운데는 현재 윗면, 주변은 실제 상하좌우 옆면을 보여줍니다. 예를 들어 왼쪽 면을 윗면으로 올리려면 오른쪽으로 굴리세요.</p>
+    <p class="settingHelp">큐브를 길게 누르면 윗면과 네 옆면이 보여요. 왼쪽 면을 위로 올리려면 오른쪽으로 밀어요. 7단계부터는 굴릴 때마다 1수가 줄어요. 막히면 전구를 눌러 보세요.</p>
+    <label class="settingRow" for="fastEnd"><span>보너스 빠르게 정산</span><input type="checkbox" id="fastEnd" role="switch"></label>
+    <label class="settingRow" for="toneOn"><span>효과음</span><input type="checkbox" id="toneOn" role="switch"></label>
     <button class="tutorialReplay" onclick="replayTutorial()" data-game-lock>튜토리얼 다시 해보기</button>
-    <p class="settingHelp">학습 스테이지 1부터 다시 연습합니다. 기존 진행 기록은 유지됩니다.</p>
+    <p class="settingHelp">기록을 유지한 채 1단계부터 연습해요.</p>
   </div>
 </div>
 
+<script src="reward-provider.js"></script>
 <script src="frame-layout.js"></script>
 <script src="rules.js"></script>
 <script src="stage-layouts.js"></script>
 <script src="gimmick-rules.js"></script>
+<script src="render/symbols.js"></script>
 <link rel="stylesheet" href="gimmicks.css">
 <link rel="stylesheet" href="mobile-readability.css">
 <link rel="stylesheet" href="stage-clear.css">
 <link rel="stylesheet" href="score-forecast.css">
+<link rel="stylesheet" href="journey.css">
+<link rel="stylesheet" href="hearts.css">
+<link rel="stylesheet" href="passport.css">
+<link rel="stylesheet" href="result-stats.css">
+<link rel="stylesheet" href="ui-system.css">
+<link rel="stylesheet" href="game-polish.css">
 <script>
 'use strict';
 /* ================= stage config ================= */
@@ -574,10 +609,34 @@ function stageConfig(n){
   return {dist, goals, moves, par};
 }
 
+// The original difficulty bands still define the seeded colour sets. The
+// journey uses its own targets and three-star scores, just as gardens 3–5 do.
+// Stages use their displayed numbers. Order: colour quotas, move limit, par.
+const EARLY_JOURNEY={
+   9:[[10,10],17,2750],
+  10:[[7,6,6],18,2270],
+  11:[[8,7,6],18,2300],
+  12:[[9,5,9],18,2250],
+  13:[[8,8,8],18,2220],
+  14:[[10,8,9],18,2160],
+  15:[[6,6,6],18,1920],
+  16:[[8,5,5],18,1970],
+  17:[[6,7,6],18,1970],
+  18:[[7,6,7],18,1910],
+  19:[[8,6,8],18,1980],
+  20:[[8,8,8],19,2030]
+};
+function playConfig(n){
+  const base=stageConfig(n),tuning=EARLY_JOURNEY[n+1];
+  if(!tuning)return base;
+  const [needs,moves,par]=tuning;
+  return {dist:base.dist,goals:needs.map((need,ci)=>[ci,need]),moves,par};
+}
+
 const PALETTE_BASE =['#f45c70','#f8c54d','#09c6aa','#3ebde8','#b68aee','#f79b58'];
 // 비비드(색약 친화): protan/deutan 시뮬레이션으로 전 색상쌍 구분도를 검증한 팔레트
 // (최약 쌍 ΔE 7.6→15.2, 파랑↔보라 deutan 7.6→21.1, 빨강↔주황 protan 23.5/deutan 18.3)
-const PALETTE_VIVID=['#d81159','#ffdd33','#00e5c3','#3d5afe','#c690ff','#ff7a00'];
+const PALETTE_VIVID=window.CubePopSymbols.vividFaces;
 let PALETTE=PALETTE_BASE.slice();
 const SYMS=['●','▲','■','★','◆','♥'];
 const ROWS=6,COLS=6,CELL=64,GAP=8,STEP=CELL+GAP;
@@ -598,9 +657,10 @@ let gameplayRandom=Math.random;
 
 const $=id=>document.getElementById(id);
 const boardInner=$('boardInner');
-const sleep=ms=>window.__SIM?Promise.resolve():new Promise(r=>setTimeout(r,ms));
+const sleep=ms=>window.__SIM||window.BonusFinale?.fast?.()?Promise.resolve():new Promise(r=>setTimeout(r,ms));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(gameplayRandom()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const colHex=ci=>PALETTE[stageColors[ci]];
+const colInk=ci=>window.CubePopSymbols.inkFor(stageColors[ci],colHex(ci));
 const colSym=ci=>SYMS[stageColors[ci]];
 
 /* ================= cube math ================= */
@@ -655,13 +715,16 @@ function paint(cube){
   for(const slot of SLOTS){
     const ci=colIdx(cube,slot);
     cube.f[slot].style.background=colHex(ci);
-    cube.f[slot].querySelector('span').textContent=colSym(ci);
-    cube.f[slot].querySelector('span').dataset.shape=stageColors[ci];
+    const symbol=cube.f[slot].querySelector('span');
+    symbol.textContent=colSym(ci);
+    symbol.dataset.shape=stageColors[ci];
+    symbol.style.color=vividOn?colInk(ci):'';
   }
   for(const slot of ['N','S','E','W']){
     const ci=colIdx(cube,slot);
     cube.h[slot].style.background=colHex(ci);
-    const sym=cube.h[slot].firstElementChild;if(sym)sym.textContent=colSym(ci);
+    const sym=cube.h[slot].firstElementChild;
+    if(sym){sym.textContent=colSym(ci);sym.style.color=vividOn?colInk(ci):'';}
   }
   window.CubePopVisual?.paint(cube);
 }
@@ -679,6 +742,7 @@ function makeBomb(r,c,ci,type){
   const sym=type==='W'?'✦':colSym(ci);
   // Fixed specials share the same six square planes and camera as ordinary cubes.
   el.style.setProperty('--bomb-color',colHex(ci));
+  if(vividOn&&type==='A')el.style.setProperty('--area-ink',colInk(ci));
   el.dataset.bomb=type;
   el.innerHTML='<div class="cubeBox"><div class="cubeW" style="transform:'+REST+'">'+
     '<div class="cf cfF bombFace'+(type==='W'?' prismFace':'')+'"'+bg+'>'+inner+
@@ -706,6 +770,7 @@ function attachGesture(cube,el){
     if(e.isPrimary===false||(e.button!==undefined&&e.button!==0))return;
     if(boardPointer||busy||over||movesLeft<=0)return;
     if(!el.isConnected||grid[cube.r][cube.c]!==cube)return;
+    if(window.Journey?.allow(cube,'touch')===false)return;
     if(window.GimmickPlay?.active()&&!window.GimmickPlay.canUse(cube)){window.GimmickPlay.reject(cube);return;}
     if(armedWild&&!cube.bomb&&!pickableCells.has(cube.r+','+cube.c))return;
     e.preventDefault();
@@ -740,14 +805,22 @@ function attachGesture(cube,el){
   el.addEventListener('pointercancel',cancel);
   el.addEventListener('lostpointercapture',cancel);
 }
+// Discard delayed actions when a restart replaces the grid or navigation changes the scene.
+function watchBoard(token){
+  const board=grid,playing=document.body.classList.contains('mPlay');
+  return ()=>grid===board&&token===window.CubePopAnnouncements?.token()&&playing===document.body.classList.contains('mPlay');
+}
 async function doRoll(cube,dir){
+  if(window.Journey?.allow(cube,'roll',dir)===false)return;
   if(window.GimmickPlay?.active()){
     if(!cube.el?.isConnected||grid[cube.r]?.[cube.c]!==cube)return;
     return window.GimmickPlay.play({type:'roll',k:cube.r*6+cube.c,dir});
   }
   if(busy||over||movesLeft<=0)return;
   if(!cube.el.isConnected||grid[cube.r][cube.c]!==cube||!allowLessonRoll(cube,dir))return;
+  if(window.Hearts?.spend()===false)return;
   const announcementToken=window.CubePopAnnouncements?.token();
+  const current=watchBoard(announcementToken);
   hideRollPreview();
   busy=true;
   movesLeft--;updateHUD();
@@ -755,6 +828,7 @@ async function doRoll(cube,dir){
   w.style.transform=ROLL_T[dir];
   if(window.CubePopVisual)await window.CubePopVisual.roll(cube,dir);
   else await sleep(265);
+  if(!current())return;
   cube.orient=pull(cube.orient,ROLL_PULL[dir]);
   w.style.transition='none';
   w.style.transform=REST;
@@ -830,20 +904,31 @@ function detonate(clearSet,wildColors,skip){
 
 let effectEventSeq=0;
 function effectCell(e){return {id:e.id,entity:e,r:e.r,c:e.c,hex:colHex(e.btype==='W'?0:matchColor(e))};}
+// Both game engines have already resolved their targets. Sound also works
+// while the texture atlases load or when the WebGL renderer is unavailable.
+function playClearEffects(id,cells,bursts,level){
+  const event={id,cells,bursts,level,finale:!!window.BonusFinale?.active()};
+  window.CubePopImpactAudio?.play(event);
+  return window.CubePopEffects?.enabled?window.CubePopEffects.play(event):null;
+}
 function spawnEffects(entities){
   if(!window.CubePopEffects?.enabled||!entities.length)return;
   window.CubePopEffects.spawn({id:++effectEventSeq,cells:entities.map(effectCell),bursts:[]});
 }
 
 let skipReq=false,lastRolled=null;
-function requestSkip(){skipReq=true;$('skipBtn').classList.remove('show');}
+function requestSkip(){window.BonusFinale?.skip();window.Journey?.speedUp();$('skipBtn').classList.remove('show');}
 
 // one clear step: count goals, animate out, remove, pop new bombs, then gravity + refill
-async function doClearStep(clearSet,spawns,mult,epicenter,bursts=[],announcementToken=window.CubePopAnnouncements?.token()){
+async function doClearStep(clearSet,spawns,mult,epicenter,bursts=[],announcementToken=window.CubePopAnnouncements?.token(),matched=0,runs=[]){
+  const current=watchBoard(announcementToken);
   const cleared=[];
   for(const k of clearSet){const e=entityAt(k);if(e)cleared.push(e);}
-  const fx=window.CubePopEffects?.enabled?window.CubePopEffects.play({id:++effectEventSeq,cells:cleared.map(effectCell),bursts,level:mult}):null;
+  // A fusion can consume two bombs without leaving any cubes of the target colour.
+  if(!cleared.length&&!spawns.size)return refillBoard(false,current);
+  const fx=playClearEffects(++effectEventSeq,cleared.map(effectCell),bursts,mult);
   cleared.forEach(e=>{const g=goals.find(g=>g.ci===matchColor(e));if(g)g.got++;});
+  if(scoreLedger.phase==="play")window.Journey?.track(cleared,spawns,mult,matched,runs);
   const award=cleared.length*10*mult;score+=award;
   scoreLedger[scoreLedger.phase==="finale"?"explosionScore":"playScore"]+=award;
   maxCombo=Math.max(maxCombo,mult);
@@ -861,6 +946,7 @@ async function doClearStep(clearSet,spawns,mult,epicenter,bursts=[],announcement
   updateHUD();
   await sleep(fx?fx.coreMs:290+maxDelay);
   window.CubePopEffects?.release?.(fx);
+  if(!current())return;
   cleared.forEach(e=>{e.el.style.transitionDelay='';e.el.remove();grid[e.r][e.c]=null;});
   // pop new bombs in at their spawn cell (no slide from origin), then gravity drops them
   const fresh=[];
@@ -872,7 +958,43 @@ async function doClearStep(clearSet,spawns,mult,epicenter,bursts=[],announcement
   }
   if(fresh.length)setTimeout(()=>fresh.forEach(b=>b.el&&b.el.classList.remove('spawning')),440);
   spawnEffects(fresh);
+  return refillBoard(fresh.length>0,current);
+}
+// If the last colour has no single-roll line, orient at most two incoming
+// cubes so that the player can make one. Never alter a cube already in play,
+// interrupt a cascade or create a free match. Retry keeps the same RNG stream.
+function prepareFinishingLine(incoming){
+  if(stageNo<9||stageNo>=20||!movesLeft||movesLeft>cfgMoves/2||scoreLedger.phase!=='play'||!incoming.length)return;
+  const left=goals.filter(g=>g.got<g.need);
+  if(left.length!==1||left[0].need-left[0].got>2)return;
+  const cells=grid.flat(),ci=left[0].ci;
+  if(cells.some(e=>e.bomb)||findRuns().length)return;
+  const fresh=new Set(incoming),choices=[];
+  const side=e=>Array.from('NSEW').find(p=>colIdx(e,p)===ci);
+  for(const length of [4,3])for(const step of [1,6])for(let k=0;k<36;k++){
+    if((step===1?k%6:Math.floor(k/6))+length>6)continue;
+    const gaps=Array.from({length},(_,i)=>cells[k+step*i]).filter(e=>matchColor(e)!==ci);
+    if(gaps.length>3)continue;
+    for(const turn of gaps){
+      if(!side(turn))continue;
+      if(gaps.length===1)return;
+      const patch=gaps.filter(e=>e!==turn);
+      if(patch.every(e=>fresh.has(e)))choices.push({patch,length});
+    }
+  }
+  for(const {patch} of choices.sort((a,b)=>b.length-a.length||a.patch.length-b.patch.length)){
+    const original=patch.map(e=>e.orient);
+    for(const e of patch){
+      const p=side(e);
+      e.orient=p?pull(e.orient,p):pull(pull(e.orient,'N'),'N');
+    }
+    if(!findRuns().length)return;
+    patch.forEach((e,i)=>{e.orient=original[i];});
+  }
+}
+async function refillBoard(hasFresh,current){
   const falling=[];let fallDuration=0;
+  const incoming=[],drops=[];
   function prepareFall(cube,rows){
     // Give a one-cell drop time to read, and longer columns time to enter.
     const duration=70+Math.min(ROWS,rows)*30;
@@ -886,25 +1008,34 @@ async function doClearStep(clearSet,spawns,mult,epicenter,bursts=[],announcement
     for(let r=ROWS-1;r>=0;r--){const e=stack[ROWS-1-r]||null;grid[r][c]=e;if(e){if(e.r<r)prepareFall(e,r-e.r);e.r=r;e.c=c;place(e);}}
     const need=ROWS-stack.length;
     for(let r=0;r<need;r++){
-      const cu=makeCube(r,c);grid[r][c]=cu;paint(cu);
-      prepareFall(cu,need);
-      cu.el.style.transition='none';cu.el.style.transform=`translate(${c*STEP}px,${(r-need)*STEP}px)`;cu.el.getBoundingClientRect();cu.el.style.transition='';
-      place(cu);
+      const cu=makeCube(r,c);grid[r][c]=cu;
+      incoming.push(cu);drops[c]=need;
     }
   }
+  prepareFinishingLine(incoming);
+  for(const cu of incoming){
+    const {r,c}=cu,need=drops[c];
+    paint(cu);prepareFall(cu,need);
+    cu.el.style.transition='none';cu.el.style.transform=`translate(${c*STEP}px,${(r-need)*STEP}px)`;cu.el.getBoundingClientRect();cu.el.style.transition='';
+    place(cu);
+  }
   window.CubePopVisual?.wake?.(fallDuration+80);
-  await sleep(Math.max(fresh.length?330:0,fallDuration+40));
+  await sleep(Math.max(hasFresh?330:0,fallDuration+40));
+  if(!current())return;
   falling.forEach(cube=>{cube.el.classList.remove('falling');cube.el.style.removeProperty('--fall-duration');});
+  window.CubePopVisual?.settle?.(falling);
 }
 
 async function resolve(forced,announcementToken=window.CubePopAnnouncements?.token()){
+  const current=watchBoard(announcementToken);
   busy=true;
   window.TutorialUI?.sync();
   const finale=forced&&forced.finale;
   if(forced){const bursts=[...(forced.bursts||[]),...detonate(forced.clearSet,forced.wildColors,forced.skip)];await doClearStep(forced.clearSet,new Map(),1,forced.epicenter,bursts,announcementToken);}
   let mult=1;
   while(true){
-    if(skipReq&&goalsDone())break;
+    if(!current())return;
+    // A fast finish only shortens presentation. Always settle the full cascade.
     const runs=findRuns();
     if(!runs.length)break;
 
@@ -936,10 +1067,12 @@ async function resolve(forced,announcementToken=window.CubePopAnnouncements?.tok
     // wildcards do NOT auto-match — they only fire on tap. so runs never contain a wildcard here.
     const clearSet=new Set();
     for(const run of runs)for(const e of run.cells){const k=e.r+','+e.c;if(!spawns.has(k))clearSet.add(k);}
+    // Count the actual match before blast effects add unrelated pieces.
+    const matched=clearSet.size+spawns.size;
     const bursts=detonate(clearSet,null);
     for(const k of spawns.keys())clearSet.delete(k);
 
-    await doClearStep(clearSet,spawns,mult,undefined,bursts,announcementToken);
+    await doClearStep(clearSet,spawns,mult,undefined,bursts,announcementToken,matched,runs);
     mult++;
   }
   $('skipBtn').classList.remove('show');
@@ -952,6 +1085,7 @@ async function resolve(forced,announcementToken=window.CubePopAnnouncements?.tok
 function tapDetonate(bomb){
   if(busy||over||movesLeft<=0)return;
   if(!bomb.el||!bomb.el.isConnected||grid[bomb.r][bomb.c]!==bomb)return;
+  if(window.Hearts?.spend()===false)return;
   movesLeft--;updateHUD();
   const cs=new Set([bomb.r+','+bomb.c]);
   lastRolled=null;
@@ -961,7 +1095,7 @@ function tapDetonate(bomb){
 /* ===== wildcard color-pick: tap wildcard to arm, then tap one of its 4 neighbors to clear that color ===== */
 let armedWild=null,pickableCells=new Set();
 function armWild(bomb){
-  if(busy||over||movesLeft<=0)return;
+  if(busy||over||movesLeft<=0||armedWild===bomb)return;
   cancelBoardPointers();
   armedWild=bomb;
   bomb.el.classList.add('armed');
@@ -976,9 +1110,12 @@ function armWild(bomb){
     e.el.classList.add('pickable');                          // glow both: cubes (color pick) and bombs (combo)
     if(!e.bomb)pickableCells.add(r+','+c);                    // only normal cubes are color-pick targets
   }
+  window.Journey?.syncPick?.();
   window.TutorialUI?.sync();
 }
 function unarmWild(){
+  const wasArmed=!!armedWild;
+  if(wasArmed)window.Journey?.clearCue();
   cancelBoardPointers();
   if(armedWild&&armedWild.el)armedWild.el.classList.remove('armed');
   boardInner.querySelectorAll('.pickable').forEach(el=>el.classList.remove('pickable'));
@@ -987,8 +1124,10 @@ function unarmWild(){
   $('board').classList.remove('picking');
   if(lessonState&&lessonState.phase==='pick')lessonState.phase='tap';
   updateLessonGuide();
+  if(wasArmed)window.Journey?.syncPick?.();
 }
 function onBombTap(bomb){
+  if(window.Journey?.allow(bomb,armedWild?'pick':'tap')===false)return;
   if(window.GimmickPlay?.active())return window.GimmickPlay.tap(bomb);
   if(busy||over||movesLeft<=0)return;
   if(!bomb.el||!bomb.el.isConnected||grid[bomb.r][bomb.c]!==bomb)return;
@@ -1047,6 +1186,7 @@ function lineBeam(kind,idx,tint){
 }
 // wildcard + line/area: turn every cube of `color` into a bomb, let the player see it, then fire them all
 async function convertColorToBombs(color,mode,announcementToken=window.CubePopAnnouncements?.token()){   // mode: 'line' | 'A'
+  const current=watchBoard(announcementToken);
   const converted=[];
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
     const e=grid[r][c];
@@ -1059,19 +1199,24 @@ async function convertColorToBombs(color,mode,announcementToken=window.CubePopAn
     nb.el.classList.add('spawning','converting');
     converted.push(nb);
   }
-  setTimeout(()=>converted.forEach(b=>b.el&&b.el.classList.remove('spawning','converting')),450);
-  spawnEffects(converted);
-  await sleep(900);                                // beat: player sees the color become bombs
+  if(converted.length){
+    setTimeout(()=>converted.forEach(b=>b.el&&b.el.classList.remove('spawning','converting')),450);
+    spawnEffects(converted);
+    await sleep(900);                              // beat: player sees the color become bombs
+    if(!current())return;
+  }
   const cs=new Set();converted.forEach(b=>cs.add(b.r+','+b.c));
   lastRolled=null;
-  if(cs.size)resolve({clearSet:cs,wildColors:null},announcementToken);
-  else{busy=false;checkEnd();}
+  return resolve({clearSet:cs,wildColors:null},announcementToken);
 }
 async function comboDetonate(a,b,tapped){
   if(busy||over||movesLeft<=0)return;
-  if(!a||!b||!a.bomb||!b.bomb||grid[a.r][a.c]!==a||grid[b.r][b.c]!==b)return;
+  if(!a||!b||!a.bomb||!b.bomb||!isAdjacent(a,b)||grid[a.r]?.[a.c]!==a||grid[b.r]?.[b.c]!==b)return;
   const announcementToken=window.CubePopAnnouncements?.token();
+  const current=watchBoard(announcementToken);
+  if(window.Hearts?.spend()===false)return;
   busy=true;
+  window.Journey?.combined?.();
   movesLeft--;updateHUD();
   tapped=tapped&&(tapped===a||tapped===b)?tapped:a;                             // 결합 기준 = 유저가 터치한 폭탄
   const other=tapped===a?b:a;
@@ -1085,11 +1230,13 @@ async function comboDetonate(a,b,tapped){
   if(other.el&&!reduceFx){other.el.style.transition='transform .12s cubic-bezier(.55,0,.9,.35)';other.el.style.transform=`translate(${mc*STEP}px,${mr*STEP}px) scale(1.05)`;other.el.style.zIndex=21;}
   if(tapped.el&&!reduceFx){tapped.el.style.transition='transform .12s ease-out';tapped.el.style.transform=`translate(${mc*STEP}px,${mr*STEP}px) scale(1.22)`;tapped.el.style.zIndex=22;}
   await sleep(120);
+  if(!current())return;
   [a,b].forEach(x=>{if(!x.el)return;x.el.style.transition=reduceFx?'none':'transform .16s cubic-bezier(.3,1.3,.5,1),opacity .16s';if(!reduceFx)x.el.style.transform=`translate(${mc*STEP}px,${mr*STEP}px) scale(.1)`;x.el.style.opacity=0;});
   mergeBurst(mr,mc,tint);
   const coreRect=tapped.el?.getBoundingClientRect();
   showFloat({kind:'fusion',id:'fusion:'+ ++announcementEventSeq,token:announcementToken,core:coreRect?{top:coreRect.top-24,bottom:coreRect.bottom+24,left:coreRect.left-24,right:coreRect.right+24}:null});
   await sleep(150);
+  if(!current())return;
   [a,b].forEach(x=>{if(x.el)x.el.remove();grid[x.r][x.c]=null;});
   // ---- wildcard + line/area: convert that color into bombs, then fire (Candy-Crush style) ----
   if((aW||bW)&&!(aW&&bW)){
@@ -1113,15 +1260,19 @@ async function comboDetonate(a,b,tapped){
     else{for(let dd=-1;dd<=1;dd++){const cc=mc+dd;if(cc>=0&&cc<COLS){addCol(cc);lineBeam('V',cc,tint);}}}
   }
   await sleep(90);
+  if(!current())return;
   lastRolled=null;
-  resolve({clearSet:cs,wildColors:null,epicenter:{r:mr,c:mc},bursts:[{id:tapped.id,type:'COMBO',r:mr,c:mc,hex:tint||'#ffd166',targets:[...cs].map(k=>entityAt(k)?.id).filter(id=>id!==undefined)},...comboRays]},announcementToken);
+  return resolve({clearSet:cs,wildColors:null,epicenter:{r:mr,c:mc},bursts:[{id:tapped.id,type:'COMBO',r:mr,c:mc,hex:tint||'#ffd166',targets:[...cs].map(k=>entityAt(k)?.id).filter(id=>id!==undefined)},...comboRays]},announcementToken);
 }
 function pickWildColor(color){
+  const target=window.Journey?.guide()?.targets[0];
+  if(target&&(matchColor(target)!==color||!window.Journey.allow(target,'pick')))return;
   if(window.GimmickPlay?.active())return window.GimmickPlay.pick(color);
   const wasLessonPick=lessonState&&lessonState.phase==='pick';
   const wc=armedWild;unarmWild();
   if(!wc||!wc.el||!wc.el.isConnected||grid[wc.r][wc.c]!==wc)return;
   if(busy||over||movesLeft<=0||color<0)return;
+  if(window.Hearts?.spend()===false)return;
   if(wasLessonPick)completeLesson();
   movesLeft--;updateHUD();
   const cs=new Set([wc.r+','+wc.c]);
@@ -1130,7 +1281,7 @@ function pickWildColor(color){
   return resolve({clearSet:cs,wildColors:map});
 }
 // tap outside the board cancels a pending color-pick
-document.addEventListener('pointerdown',e=>{if(armedWild&&!$('board').contains(e.target))unarmWild();});
+document.addEventListener('pointerdown',e=>{if(armedWild&&!$('board').contains(e.target)&&!e.target.closest?.('#tutorialOverlay,#guideMove'))unarmWild();});
 
 /* ================= game flow ================= */
 const goalsDone=()=>window.GimmickPlay?.active()?window.GimmickPlay.done():goals.every(g=>g.got>=g.need);
@@ -1145,7 +1296,8 @@ function starCount(){
   if(!cfgPar)return 3;
   if(sc>=cfgPar)return 3;
   if(sc>=Math.round(cfgPar*0.6))return 2;
-  if(sc>=Math.round(cfgPar*0.25))return 1;
+  // A completed puzzle earns a star even when no moves were left for the finale.
+  if(resultRecorded||sc>=Math.round(cfgPar*0.25))return 1;
   return 0;
 }
 // stage-clear finale: each remaining move turns a random cube into a bomb (line/area mix), then all fire — scored
@@ -1179,34 +1331,39 @@ async function runFinaleThenWin(){
 }
 function winStage(){
   if(resultRecorded)return;resultRecorded=true;
+  window.Hearts?.win();
   window.GimmickFeedback?.cancelStars?.();
   window.CubePopAnnouncements?.clear();
   over=true;
   const s=starCount(),sc=score-stageStartScore;
   // 진행도 기록: 별(최고 기록)과 다음 스테이지 잠금 해제
   const stN=stageNo+1;
+  const gardenBonus=window.GimmickPlay?.active()?window.GimmickPlay.snapshot().finaleBreakdown:null;
+  const used=gardenBonus?.actions??(cfgMoves-(scoreLedger.remainingMoves??movesLeft));
+  let record;
   if(!developerAttempt){
+    record=window.Journey?.record(stN,used);
     progress.stars[stN]=Math.max(progress.stars[stN]||0,s);
     if(stN<TOTAL_STAGES)progress.unlocked=Math.max(progress.unlocked,stN+1);
     saveProg();
   }
-  const gardenBonus=window.GimmickPlay?.active()?window.GimmickPlay.snapshot().finaleBreakdown:null;
   const model=window.StageClear.data({stageNumber:stN,totalStages:TOTAL_STAGES,stars:s,total:sc,par:cfgPar,breakdown:gardenBonus,ledger:gardenBonus?null:scoreLedger});
   window.StageClear.render(model,{next:nextStage,retry:restartStage,map:exitToMap});
+  window.Journey?.result(stN,used,record);
   updateHUD();
 }
 function failStage(){
+  window.Hearts?.leave();
   window.GimmickFeedback?.cancelStars?.();
   window.CubePopAnnouncements?.clear();
   over=true;
-  $('ovStars').innerHTML='';
-  $('ovTitle').textContent='횟수 소진…';
-  $('ovTitle').style.color='#a44a56';
-  const left=goals.filter(g=>g.got<g.need).map(g=>colSym(g.ci)+' '+(g.need-g.got)+'개').join(' · ');
-  $('ovSub').innerHTML='남은 목표: '+left;
-  $('ovBtns').innerHTML='<button class="primary" onclick="restartStage()">다시 도전</button><button onclick="exitToMap()">맵으로</button>';
+  const remaining=goals.filter(g=>g.got<g.need).map(g=>({shape:stageColors[g.ci],hex:colHex(g.ci),symbol:colSym(g.ci),remaining:g.need-g.got}));
+  const board=window.GimmickPlay?.active()&&window.GimmickPlay.displayState();
+  const extra=board?window.CubePopGimmicks.remaining(board).filter(g=>g.type!=='color'&&g.left>0):[];
+  const hearts=!developerAttempt&&stageNo>=6?window.Hearts.state().count:null;
+  window.ResultStats.failure({n:stageNo+1,remaining,extra,hearts,tip:window.Journey.advice()});
   $('overlay').classList.add('show');
-  window.CorePlay?.result('fail',goals.filter(g=>g.got<g.need).map(g=>({shape:stageColors[g.ci],hex:colHex(g.ci),symbol:colSym(g.ci),remaining:g.need-g.got})));
+  window.CorePlay?.result('fail',remaining);
 }
 function updateHUD(){
   window.CubePopEffects?.warm(stageColors.map((_,ci)=>colHex(ci)));
@@ -1219,12 +1376,13 @@ function updateHUD(){
   updateStarGauge();
   window.TutorialUI?.sync();
   window.GimmickPlay?.hud();
+  window.Journey?.hud();
   fitBoard();
 }
 function updateStarGauge(){
   const par=cfgPar||1, sc=Math.max(0,score-stageStartScore), s1=Math.round(par*0.25), s2=Math.round(par*0.6);
   const shownScore=window.BonusFinale?.displayScore(sc)??sc;
-  window.PastelGarden.renderScore(shownScore,par,[shownScore>=s1,shownScore>=s2,shownScore>=par]);
+  window.PastelGarden.renderScore(shownScore,par,[resultRecorded||shownScore>=s1,shownScore>=s2,shownScore>=par]);
 }
 let announcementEventSeq=0;
 function showFloat(value){
@@ -1257,11 +1415,40 @@ function buildBoard(){
     runs.forEach(run=>run.cells.forEach(cu=>{if(!cu.bomb){cu.orient=randOrient();paint(cu);}}));
   }
 }
+// Restore the stage 6 rainbow lesson as a discoverable choice on stage 19.
+// A five-cell line with one rollable gap cannot have an automatic match.
+// Keep the closest legal arrangement and leave the refill RNG untouched.
+function prepareRainbowOpening(){
+  const cells=grid.flat(),top=cells.map(matchColor),candidates=[];
+  for(const step of [1,6])for(let fixed=0;fixed<6;fixed++)for(const offset of [0,1]){
+    const start=step===1?6*fixed+offset:6*offset+fixed;
+    const center=start+step*2,others=[0,1,3,4].map(i=>start+step*i);
+    for(const side of 'NSEW'){
+      const ci=colIdx(cells[center],side);
+      const keys=others.filter(k=>top[k]!==ci);
+      if(!keys.length)return;
+      candidates.push({keys,ci});
+    }
+  }
+  for(const {keys,ci} of candidates.sort((a,b)=>a.keys.length-b.keys.length)){
+    const original=keys.map(k=>cells[k].orient);
+    for(const k of keys){
+      const e=cells[k],side=Array.from('NSEW').find(p=>colIdx(e,p)===ci);
+      e.orient=side?pull(e.orient,side):pull(pull(e.orient,'N'),'N');
+    }
+    if(!findRuns().length){
+      for(const k of keys)paint(cells[k]);
+      return;
+    }
+    keys.forEach((k,i)=>{cells[k].orient=original[i];});
+  }
+}
 function setupStage(n,keepScore){
+  window.Journey?.reset();
   window.StageClear?.reset();resultRecorded=false;scoreLedger={playScore:0,explosionScore:0,moveBonus:0,remainingMoves:null,phase:"play"};
   window.BonusFinale?.cancel();
   developerAttempt=developerMode;
-  if(n>=20&&window.GimmickPlay)return window.GimmickPlay.start(n,keepScore);
+  if(n>=20&&window.GimmickPlay)return window.GimmickPlay.start(n,keepScore,undefined,{campaign:true});
   window.GimmickPlay?.stop();
   window.CubePopAnnouncements?.clear();
   window.CubePopEffects?.clear();
@@ -1269,7 +1456,7 @@ function setupStage(n,keepScore){
   cancelBoardPointers();
   stageNo=n;
   gameplayRandom=CubePopRules.createRandom(attemptSeed(n));
-  const cfg=stageConfig(n);
+  const cfg=playConfig(n);
   const k=cfg.dist.length;
   stageColors=shuffle([0,1,2,3,4,5]).slice(0,k);
   const faces=[];
@@ -1284,12 +1471,18 @@ function setupStage(n,keepScore){
   skipReq=false;$('skipBtn').classList.remove('show');
   if(typeof unarmWild==='function')unarmWild();
   buildBoard();
+  if(n===18)prepareRainbowOpening();
   beginLesson();
   $('overlay').classList.remove('show');
   updateHUD();
 }
 function nextStage(){if(isStageUnlocked(stageNo+2))transitionToStage(stageNo+1);else exitToMap();}
-function restartStage(){if(busy)return;const wasTest=developerAttempt;setupStage(stageNo,false);developerAttempt=developerAttempt||wasTest;fitBoard();}
+function restartStage(){
+  if(busy)return;
+  const wasTest=developerAttempt;
+  if(window.Hearts?.enter(stageNo+1,wasTest)===false)return false;
+  setupStage(stageNo,false);developerAttempt=developerAttempt||wasTest;fitBoard();
+}
 function resetRun(){setupStage(0,false);}
 
 /* ================= 게임 플로우: 홈 → 스테이지 선택 → 플레이 ================= */
@@ -1314,7 +1507,7 @@ if($('developerToggle')){
 let progress={unlocked:1,stars:{}};
 try{const p=JSON.parse(localStorage.getItem('cubepop_v2_prog')||'null');if(p&&Number.isInteger(p.unlocked)&&p.unlocked>=1&&p.unlocked<=TOTAL_STAGES&&p.stars&&typeof p.stars==='object')progress=p;}catch(_){}
 function saveProg(){try{localStorage.setItem('cubepop_v2_prog',JSON.stringify(progress));}catch(_){}}
-function setMode(m){window.BonusFinale?.cancel();if(m!=='mPlay')window.ScoreForecast?.reset();window.GimmickPlay?.closeHelp();if(m!=='mPlay')window.GimmickPlay?.stop();window.CubePopAnnouncements?.clear();cancelBoardPointers();window.TutorialUI?.clear();window.CubePopEffects?.clear();document.body.classList.remove('mHome','mMap','mPlay');document.body.classList.add(m);}
+function setMode(m){if(m!=='mPlay')window.Hearts?.leave();window.Journey?.reset();if(m==="mHome")window.Journey?.home();window.BonusFinale?.cancel();if(m!=='mPlay')window.ScoreForecast?.reset();window.GimmickPlay?.closeHelp();if(m!=='mPlay')window.GimmickPlay?.stop();window.CubePopAnnouncements?.clear();cancelBoardPointers();window.TutorialUI?.clear();window.CubePopEffects?.clear();document.body.classList.remove('mHome','mMap','mPlay');document.body.classList.add(m);}
 function goHome(){setMode('mHome');}
 function goMap(){if(busy)return;window.HudFeedback?.reset();unarmWild();renderMap();setMode('mMap');}
 // 아바타 큐브 — 6면 각각 설정 가능 (추후 유저 커스터마이징: faces의 팔레트 인덱스/심볼 교체 지점)
@@ -1458,7 +1651,13 @@ function enterFx(target,done){
   }
   setTimeout(done,320);
 }
-function startStage(n){setMode('mPlay');setupStage(n,false);fitBoard();}
+function startStage(n){
+  if(window.Hearts?.enter(n+1)===false){
+    if(document.body.classList.contains('mMap')){mapAnim=false;avatarEl?.classList.add('idle');}
+    return false;
+  }
+  setMode('mPlay');setupStage(n,false);fitBoard();
+}
 function exitToMap(){$('overlay').classList.remove('show');goMap();}
 /* 스테이지 진입 연출: 조리개가 (ox,oy)를 중심으로 닫힘 → 화면 전환 → 자막 + 중앙에서 조리개 열림 */
 function transitionToStage(idx,ox,oy){
@@ -1473,7 +1672,11 @@ function transitionToStage(idx,ox,oy){
   iris.classList.add('anim');
   iris.style.width='0px';iris.style.height='0px';
   setTimeout(()=>{
-    startStage(idx);                                            // 검정 화면 아래에서 전환
+    if(startStage(idx)===false){
+      iris.style.display='none';iris.classList.remove('anim','animOut');
+      if(document.body.classList.contains('mPlay')&&over)exitToMap();
+      return;
+    }
     const announcementToken=window.CubePopAnnouncements?.token();
     // 조리개 열림 중심 = 플레이 판 중앙
     const br=$('board').getBoundingClientRect();
@@ -1499,23 +1702,30 @@ function setVivid(on){
   vividOn=on;
   PALETTE=(on?PALETTE_VIVID:PALETTE_BASE).slice();
   $('segBase').classList.toggle('on',!on);
+  $('segBase').setAttribute('aria-pressed',String(!on));
+  $('segVivid').setAttribute('aria-pressed',String(on));
   $('segVivid').classList.toggle('on',on);
   try{localStorage.setItem('cubepop_vivid',on?'1':'0');}catch(_){}
   repaintAll();
   if(document.body.classList.contains('mMap'))renderMap();
 }
-function openSettings(){unarmWild();$('setModal').classList.add('show');}
+function openSettings(){window.Journey?.closeHint();unarmWild();$('setModal').classList.add('show');}
 function closeSettings(){$('setModal').classList.remove('show');}
 $('setModal').addEventListener('pointerdown',e=>{if(e.target===$('setModal'))closeSettings();});
 function repaintAll(){
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
     const e=grid[r][c];if(!e)continue;
-    if(e.bomb){if(e.btype!=='W'){const f=e.el.querySelector('.bombFace');if(f)f.style.background=colHex(e.ci);e.el.style.setProperty('--bomb-color',colHex(e.ci));}}
+    if(e.bomb){if(e.btype!=='W'){
+      const f=e.el.querySelector('.bombFace');if(f)f.style.background=colHex(e.ci);
+      e.el.style.setProperty('--bomb-color',colHex(e.ci));
+      if(e.btype==='A')e.el.style.setProperty('--area-ink',vividOn?colInk(e.ci):'');
+    }}
     else paint(e);
     if(e.bomb)window.CubePopVisual?.paint(e);
   }
   window.GimmickPlay?.repaint();
   updateHUD();
+  if(previewCube)showRollPreview(previewCube);
 }
 
 // iOS 핀치 제스처 차단 (실수로 페이지가 확대되는 것 방지)
@@ -1578,7 +1788,6 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBoard,150));
 
 /* ================= init ================= */
 </script>
-<script src="render/symbols.js"></script>
 <script src="interaction-layout.js"></script>
 <script src="improvements.js"></script>
 <script src="pastel-garden.js"></script>
@@ -1587,6 +1796,7 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBoard,150));
 <script src="score-forecast.js"></script>
 <script src="tutorial-ui.js"></script>
 <script src="render/effects-plan.js"></script>
+<script src="render/impact-audio.js"></script>
 <script src="render/game-effects.js"></script>
 <script src="theme-catalog.js"></script>
 <script src="stage-themes.js"></script>
@@ -1602,6 +1812,15 @@ window.addEventListener('orientationchange',()=>setTimeout(fitBoard,150));
 <script src="render/gimmick-feedback-plan.js"></script>
 <script src="render/fall-motion.js"></script>
 <script src="gimmick-play.js"></script>
+<script src="move-guide.js"></script>
+<script src="stamp-art.js"></script>
+<script src="passport.js"></script>
+<script src="garden-challenges.js"></script>
+<script src="challenge.js"></script>
+<script src="result-stats.js"></script>
+<script src="journey.js"></script>
+<script src="hearts.js"></script>
+<script src="button-art.js"></script>
 <script>
 sizeBoard();
 setupStage(0,false);
@@ -1624,5 +1843,14 @@ window.CubePopVisualBridge={
 <script type="module" src="render/game-cubes.mjs"></script>
 <script src="theme-ui.js"></script>
 <script src="announcements.js"></script>
+<script>
+if(PLAYER_BUILD&&window.location?.search==='?play=1')window.Journey.resume();
+if(PLAYER_BUILD&&window.location?.search?.startsWith('?passport=')){
+  const params=new URLSearchParams(window.location.search);
+  if(params.get('passport')==='1')window.Journey.album(Number(params.get('stamp'))||undefined);
+}
+if(PLAYER_BUILD&&(window.location?.search==='?hearts=1'||window.CubePopRewards?.pilot))window.Hearts.open();
+if(PLAYER_BUILD&&window.location?.search==='?hearts=1&rewardDemo=1')window.Hearts.openDemo();
+</script>
 </body>
 </html>

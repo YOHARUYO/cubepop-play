@@ -49,14 +49,4 @@ body.mMap .avatarCube .avHop{position:relative;display:block;width:18px;height:1
 body.mMap .avatarCube .avTilt{position:relative;display:block;width:34px;height:34px;transform:scale(.45) rotateX(-22deg) rotateY(26deg);transform-origin:9px 9px;}
 body.mMap .avatarCube .hmAvatarText{font-size:12px;font-weight:700;white-space:nowrap;}
 body.mMap .mapFade{height:28px;}.mMap .warpRing{display:none;}
-body:is(.mHome,.mMap) #setModal[data-home-map] .modalInner{background:#fff8e8;border:2px solid #243e61;border-radius:24px;box-shadow:0 5px #243e61;color:#24354a;width:360px;max-width:calc(100vw - 24px);padding:20px;}
-body:is(.mHome,.mMap) #setModal[data-home-map] .close{position:absolute;top:12px;right:12px;width:44px;height:44px;font-size:20px;}
-body:is(.mHome,.mMap) #setModal[data-home-map] h2{font-size:18px;margin:6px 50px 24px 0;}
-body:is(.mHome,.mMap) #setModal[data-home-map] .seg{background:none;border:0;padding:0;gap:12px;margin-bottom:18px;overflow:visible;}
-body:is(.mHome,.mMap) #setModal[data-home-map] .seg button{height:52px;flex:1;font-size:15px;}
-body:is(.mHome,.mMap) #setModal[data-home-map] .seg .hmLabel{flex-direction:column;gap:1px;}
-body:is(.mHome,.mMap) #setModal[data-home-map] .segSub{font-size:11px;}
-body:is(.mHome,.mMap) #setModal[data-home-map] .tutorialReplay{width:100%;height:48px;margin:16px 0 18px;font-size:15px;}
-body:is(.mHome,.mMap) #setModal[data-home-map] :is(.setDesc,.settingHelp,.settingRow){font-size:14px;line-height:21px;}
-body:is(.mHome,.mMap) #setModal[data-home-map] .settingRow{min-height:44px;}
 @media(prefers-reduced-motion:reduce){body:is(.mHome,.mMap) .hmButton :is(.hmSurface,.hmLabel){transition:none!important;transform:none!important;}}

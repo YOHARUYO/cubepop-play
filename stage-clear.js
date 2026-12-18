@@ -13,7 +13,7 @@
    }
    if(breakdown&&b.efficientActions!=null){
     rows.push({label:'효율 클리어 보너스',amount:b.efficiencyBonus});
-    notes.push(b.efficientActions+'회 이내 완료 시 3별 보장');
+    notes.push(b.efficientActions+'수 이내 완료 시 별 3개 보장');
    }
    if(b.remainingMoves!=null)rows.push({label:'폭발·연쇄 보너스',amount:b.explosionScore});
   }
@@ -37,7 +37,7 @@
   $('#ovTitle').textContent=model.stageNumber===model.totalStages?'마지막 스테이지 클리어!':'스테이지 클리어!';
   $('.scNumber strong').textContent=number(model.total);
   $('.scNumber').classList.toggle('scLong',number(model.total).length>9);
-  $('.scCriterion').textContent=model.stars===3?'별 3개 달성!':'3별 점수 기준 '+number(model.par)+'점';
+  $('.scCriterion').textContent=model.stars===3?'별 3개 달성!':'별 3개 기준 '+number(model.par)+'점';
   $('.scCriterion').classList.toggle('achieved',model.stars===3);
   for(const row of model.rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=row.label;dd.textContent=number(row.amount)+'점';if(row.amount===0){dt.className=dd.className='muted';}$('.scBreakdown').append(dt,dd);}
   $('.scRule').textContent=model.notes.join('\n');
@@ -49,8 +49,8 @@
    b.onclick=()=>{if(taken)return;taken=true;for(const x of overlay.querySelectorAll('button'))x.disabled=true;overlay.classList.remove('show');root.CorePlay?.close?.();actions[key]();};return b;
   }
   if(model.stageNumber<model.totalStages){
-   $('#ovBtns').append(button('다음 스테이지 →','next',true));const row=document.createElement('div');row.className='scSecondary';row.append(button('다시하기','retry',false),button('맵으로','map',false));$('#ovBtns').append(row);
-  }else $('#ovBtns').append(button('맵으로','map',true),button('다시하기','retry',false));
+   $('#ovBtns').append(button('다음 스테이지 →','next',true));const row=document.createElement('div');row.className='scSecondary';row.append(button('다시 하기','retry',false),button('지도로','map',false));$('#ovBtns').append(row);
+  }else $('#ovBtns').append(button('지도로','map',true),button('다시 하기','retry',false));
   overlay.removeAttribute('aria-describedby');overlay.setAttribute('aria-label','');overlay.setAttribute('aria-labelledby','ovTitle');
   overlay.classList.add('show');root.CorePlay?.result('win');
  }

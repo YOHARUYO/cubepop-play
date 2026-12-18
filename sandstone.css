@@ -38,7 +38,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .stripeH::after{right:-2px;border-left-color:#514c3f;}
 .stripeV::before{top:-2px;border-bottom-color:#514c3f;}
 .stripeV::after{bottom:-2px;border-top-color:#514c3f;}
-.bomb .bsym{font-size:21px;color:#332526b3;}
+.bomb .bsym{font-size:21px;color:var(--area-ink,#332526b3);}
 .bomb .burst{background:none;box-shadow:none;border-color:#fffbee;}
 .bomb.wild .prismFace{background:conic-gradient(from 0deg,#f45c70,#f8c54d,#09c6aa,#3ebde8,#b68aee,#f79b58,#f45c70)!important;}
 .bomb .prism{display:none;}

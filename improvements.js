@@ -27,20 +27,20 @@ function setPreview(on){
 function showRollPreview(cube){
   hideRollPreview();
   const teaching=lessonState&&!lessonState.complete;
-  if(!previewOn||busy||over||cube.bomb||armedWild||(teaching&&(stageNo!==0||lessonState.phase!=='roll'||cube.r!==lessonState.definition.target[0]||cube.c!==lessonState.definition.target[1])))return;
+  if(!previewOn||busy||over||cube.bomb||armedWild||(teaching&&(lessonState.phase!=='roll'||cube.r!==lessonState.definition.target[0]||cube.c!==lessonState.definition.target[1])))return;
   previewCube=cube;cube.el.classList.add('previewTarget');
   const faces={};
   for(const position of ['U','N','S','E','W']){
     // Physical neighboring faces, deliberately distinct from a roll prediction.
     const face=$('preview-'+position),ci=colIdx(cube,position);
     faces[position]=colSym(ci);
-    face.style.background=colHex(ci);face.style.color=window.CubePopSymbols.inks[stageColors[ci]];face.querySelector('b').innerHTML=window.CubePopSymbols.svg(stageColors[ci]);face.dataset.colorIndex=ci;
+    face.style.background=colHex(ci);face.style.color=colInk(ci);face.querySelector('b').innerHTML=window.CubePopSymbols.svg(stageColors[ci]);face.dataset.colorIndex=ci;
     face.querySelector('b').dataset.shape=stageColors[ci];
   }
   $('rollPreview').setAttribute('aria-label','현재 큐브의 면 배치. 가운데 윗면 '+faces.U+', 위쪽 옆면 '+faces.N+', 아래쪽 옆면 '+faces.S+', 왼쪽 옆면 '+faces.W+', 오른쪽 옆면 '+faces.E);
   $('rollPreview').hidden=false;
   window.GimmickArt?.preview(cube,$('rollPreview'));
-  if(teaching)window.TutorialUI?.showFacePreview();else positionRollPreview();
+  if(teaching||window.Journey?.guide())window.TutorialUI?.showFacePreview();else positionRollPreview();
 }
 function positionRollPreview(){
   if($('rollPreview').classList.contains('lessonFacePreview')){window.TutorialUI?.refresh();return;}
@@ -78,6 +78,15 @@ const directionArrows={N:'↑',S:'↓',E:'→',W:'←'};
 function beginLesson(){
   const definition=CubePopRules.lessons[stageNo];
   lessonState=definition?{definition,phase:'roll',bomb:null,complete:false}:null;
+  if(lessonState&&stageNo>0&&!window.__SIM){
+    const current=lessonState;
+    current.explore=true;
+    setTimeout(()=>{
+      if(lessonState===current&&current.explore&&current.phase==='roll'&&!busy&&!previewCube&&document.body.classList.contains('mPlay')){
+        current.explore=false;updateLessonGuide();
+      }
+    },4000);
+  }
   updateLessonGuide();
 }
 function updateLessonGuide(message){
@@ -109,7 +118,7 @@ function updateLessonCopy(message){
   let target=null,text=message;
   if(phase==='roll'){
     const [r,c]=definition.target;target=grid[r]&&grid[r][c];
-    if(target)target.el.dataset.roll=directionArrows[definition.direction];
+    if(target&&!lessonState.explore)target.el.dataset.roll=directionArrows[definition.direction];
     text=text||definition.instruction;
   }else if(phase==='tap'){
     target=lessonState.bomb;text=text||definition.bombInstruction;
@@ -123,6 +132,7 @@ function allowLessonRoll(cube,dir){
   if(!lessonState)return true;
   const {definition,phase}=lessonState;
   if(phase!=='roll'||cube.r!==definition.target[0]||cube.c!==definition.target[1]||dir!==definition.direction){
+    lessonState.explore=false;
     updateLessonGuide(phase==='roll'?'화살표가 있는 큐브를 '+({N:'위',S:'아래',E:'오른쪽',W:'왼쪽'}[definition.direction])+' 방향으로 굴려보세요.':null);
     return false;
   }
